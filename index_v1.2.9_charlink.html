@@ -1,0 +1,2796 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบค้นหาเซ็ตจี้เกมเศรษฐี</title>
+<link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ===== Base & Typography ===== */
+  html{
+    word-break: break-word;        /* ตัดคำไทยดีขึ้น */
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  body{font-family:"Kanit",sans-serif;margin:0;background:#f4f6f8;color:#333}
+  header{background:linear-gradient(180deg,#1b3ca0,#0f245b);color:#fff;padding:20px;text-align:center;font-size:32px;font-weight:700;line-height:1.25;box-shadow:0 6px 14px rgba(0,0,0,.16);position:fixed;left:0;right:0;top:0;z-index:1200;}
+
+  /* ความกว้างหน้า: เดสก์ท็อป 2 คอลัมน์ + กว้างขึ้นบนจอใหญ่ */
+  main{
+    display:grid;grid-template-columns:1fr 1fr;gap:25px;
+    padding:5px;margin:0 auto;
+    max-width:1200px;
+  }
+  @media (min-width:1440px){ main{max-width:1400px} }
+  @media (min-width:1680px){ main{max-width:1560px} }
+  @media (min-width:1920px){ main{max-width:1720px} }
+
+  /* Tablet/มือถือ -> 1 คอลัมน์ */
+  @media (max-width:1024px){
+    main{ grid-template-columns:1fr; gap:18px; padding:5px }
+  }
+
+  section{background:#fff;padding:25px;border-radius:15px;box-shadow:0 6px 15px rgba(0,0,0,.1)}
+  h2{margin-top:0;color:#4e73df;font-size:26px}
+  h2, header, label { font-family: "Kanit", sans-serif; }
+
+  /* หัวข้อ + counter */
+  .head-with-counter{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap
+  }
+  .sel-counter{
+    color:#385b8c;font-weight:600;font-size:14px;
+    background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:6px 12px
+  }
+
+  /* ===== Controls ===== */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .ts-wrapper.single .ts-control{min-height:44px;padding:8px 10px} /* ≥ 44px */
+  .ts-wrapper.single .ts-control .item,.ts-wrapper.single .ts-control input{line-height:26px;font-size:16px !important}
+  .ts-wrapper .ts-control{border:1px solid #cbd5e1;border-radius:8px}
+  .ts-dropdown{z-index:9999}
+  .option {font-size:14px !important;}
+
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+  .row label{font-size:14px;color:#555}
+  .row input.simple{
+    padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;width:160px;font-size:16px;min-height:44px
+  }
+  /* กัน iOS ซูม */
+  @media (max-width:768px){
+    input, select, textarea, .ts-wrapper .ts-control{ font-size:16px }
+  }
+
+  .row-two-col{display:flex;gap:20px;align-items:center;margin:10px 0;padding-bottom:10px;padding-top:10px;}
+  .row-two-col > .col{flex:1;min-width:0}
+  .checkbox-lg{width:24px;height:24px;vertical-align:middle} /* ≥ 44px โดยรวม label */
+
+  /* ปุ่มใหญ่แตะง่าย + โฟกัสชัด */
+  .row-actions{display:flex;gap:12px;align-items:center;margin-top:6px}
+  .btn{
+    font-family:"Kanit",sans-serif;font-weight:800;
+    display:inline-block;flex:1;text-align:center;border:none;
+    padding:16px 20px;border-radius:12px;cursor:pointer;
+    font-size:18px;letter-spacing:.3px;transition:.15s;color:#fff;min-height:44px
+  }
+  .btn--primary{background:#2e59d9;font-weight:700;box-shadow:0 6px 16px rgba(46,89,217,.35)}
+  .btn--primary:hover{background:#1f4ac5;box-shadow:0 8px 18px rgba(31,74,197,.4)}
+  .btn--secondary{
+  background:#6b7280; /* gray-500 */
+  box-shadow:0 6px 16px rgba(107,114,128,.35);
+}
+.btn--secondary:hover{
+  background:#4b5563; /* gray-600 */
+  box-shadow:0 8px 18px rgba(75,85,99,.4);
+}
+
+  .btn--danger{background:#e74a3b;font-weight:700;box-shadow:0 6px 16px rgba(231,74,59,.35)}
+  .btn--danger:hover{background:#c0392b;box-shadow:0 8px 18px rgba(192,57,43,.4)}
+  .btn[disabled]{opacity:.6;cursor:not-allowed}
+  .btn:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  .ts-wrapper .ts-control:focus-within{
+    outline:3px solid #7aa2ff; outline-offset:2px
+  }
+
+    /* ===== Sticky CTA (มือถือ/แท็บเล็ต) ===== */
+    .cta-bar{
+      position:sticky;bottom:0;left:0;right:0;
+      background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);
+      border-top:1px solid #e5e7eb;display:none;gap:10px;
+      padding:10px env(safe-area-inset-right) calc(10px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+      z-index:100;
+    }
+  @media (max-width:768px){ .cta-bar{display:flex} 
+  .row-actions{ display:none !important; }
+}
+
+  /* ===== Results ===== */
+  .grid-results{display:flex;flex-direction:column;gap:16px;margin-top:10px}
+  @keyframes fadeSlideIn{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+  .result-card{
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:10px;
+    background:#fff;border-radius:15px;box-shadow:0 6px 18px rgba(0,0,0,.15);padding:14px;opacity:0;animation:fadeSlideIn 1s forwards
+  }
+  .result-card h3{margin:0;color:#fff;padding:6px 18px;border-radius:8px;display:inline-block;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+  /* หัวการ์ด: อันดับซ้าย + badges ขวา */
+.result-card .card-head{
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap; /* จอแคบให้ตกล้นลงบรรทัดถัดไปได้ */
+}
+.result-card .card-head h3{
+  margin: 0; /* กันโดน margin ดันเลย์เอาต์ */
+}
+.result-card .card-head .badges{
+  margin-left: auto;  /* ดันไปชิดขวา */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* จอเล็ก จูนระยะห่างนิดหน่อย */
+@media (max-width: 480px){
+  .result-card .card-head{ gap: 8px; }
+  .result-card .card-head .badges{ row-gap: 6px; }
+}
+
+
+  /* badges */
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid transparent
+  }
+  .badge--match{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+  .badge--not{background:#fef2f2;color:#7f1d1d;border:1px solid #fecaca}
+  .badge--extra{background:#eef2ff;color:#0b289e;border:1px solid #c7d2fe} 
+
+  /* rank colors */
+  .rank-1  h3{ background:#B91C1C; } /* red 700 */
+  .rank-2  h3{ background:#E11D48; } /* rose 600 */
+  .rank-3  h3{ background:#A21CAF; } /* fuchsia 700 */
+  .rank-4  h3{ background:#6D28D9; } /* violet 700 */
+  .rank-5  h3{ background:#3730A3; } /* indigo 800 */
+
+  .rank-6  h3{ background:#1D4ED8; } /* blue 700 */
+  .rank-7  h3{ background:#0369A1; } /* sky 700 */
+  .rank-8  h3{ background:#0F766E; } /* teal 700 */
+  .rank-9  h3{ background:#047857; } /* emerald 700 */
+  .rank-10 h3{ background:#15803D; } /* green 700 */
+
+  .rank-11 h3{ background:#3F6212; } /* olive (lime 700 โทนเข้ม) */
+  .rank-12 h3{ background:#B45309; } /* amber 700 เข้ม (อ่านกับขาวได้) */
+  .rank-13 h3{ background:#C2410C; } /* orange 700 */
+  .rank-14 h3{ background:#EA580C; } /* coral 600 เข้มพอ */
+  .rank-15 h3{ background:#8B4513; } /* saddle brown */
+
+  .rank-16 h3{ background:#A15C2F; } /* copper */
+  .rank-17 h3{ background:#7A6A58; } /* taupe */
+  .rank-18 h3{ background:#475569; } /* slate gray 600 */
+  .rank-19 h3{ background:#334155; } /* charcoal (slate 700) */
+  .rank-20 h3{ background:#0B0F14; } /* near black */
+
+  .jewel-wrap{grid-column:1 / -1}
+  .jewel-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:14px}
+
+  .card-info{grid-column:1 / -1;background:#f7f7f8;border-radius:10px;padding:8px;font-size:14px}
+  .card-info p{margin:2px 0}
+  .not-matched-title{color:#e74a3b;font-weight:600;font-size:14px}
+  .extra-title{color:#3730a3;font-weight:600;font-size:14px}
+
+  
+  .jewel-column::after{opacity:0}
+
+  .overlay{position:fixed;inset:0;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;z-index:999}
+  .overlay.show{display:flex}
+  .loader{background:rgb(0, 0, 0,1);border-radius:12px;box-shadow:0 6px 18px rgba(255, 255, 255, 0.15);padding:18px 22px;min-width:260px;text-align:center}
+  .bar{height:8px;background:#e9ecef;border-radius:999px;overflow:hidden;margin-top:10px}
+  .bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4e73df,#1cc88a)}
+  .note{font-size:12px;color:#666;margin-top:6px}
+
+  .toast{
+    position:fixed;left:50%;top:47%;transform:translateX(-50%);
+    background:rgb(0, 0, 0,1);color:#ffffff;padding:20px 28px;border-radius:10px;
+    box-shadow:0 8px 18px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s ease;
+    z-index: 1200;font-weight:700
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.hide{opacity:0;transform:translateX(-50%) translateY(-10px)}
+
+  .hint{margin:8px 0 4px 0;font-size:13.5px;display:flex;align-items:center;gap:8px}
+  .hint .dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+  .hint--error{color:#b71c1c}
+  .hint--error .dot{background:#e74a3b}
+  .hint--ok{color:#166534}
+  .hint--ok .dot{background:#22c55e}
+
+  /* ===== Mobile-first ปรับให้อ่านง่าย ===== */
+  @media (max-width:1024px){
+    .row-two-col{flex-direction:column;align-items:stretch;gap:12px}
+    .row-two-col > .col{width:100%}
+    .row input.simple{width:100%}
+    .row-actions{flex-direction:column;align-items:stretch;gap:10px}
+    .btn{width:100%}
+    .result-card{grid-template-columns:1fr}
+  }
+
+  @media (max-width:480px){
+    .jewel-columns{grid-template-columns:1fr}
+    .btn{padding:16px 20px}
+  }
+
+  /* ปิด hover-tooltip บนอุปกรณ์สัมผัส */
+  @media (hover:none){
+    
+  }
+
+  /* Reduce Motion => ต้องเห็นการ์ดแน่ ๆ */
+  @media (prefers-reduced-motion:reduce){
+    .result-card{animation:none;opacity:1}
+    .toast{transition:none}
+  }
+
+  /* Progressive reveal บนมือถือ: ซ่อนทั้ง select และ ts-wrapper */
+  @media (max-width:768px){
+    select.mobile-hidden,
+    .ts-wrapper.mobile-hidden{ display:none !important; }
+  }
+
+/* ==== UX/UI Enhancements (Aug 2025) ==== */
+header{background:linear-gradient(180deg,#4e73df,#0a1d55);color:#fff;padding:8px 12px;text-align:center;font-size:26px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.2);position:fixed;top:0;left:0;right:0;z-index: 1200;}
+header .brand{display:flex;flex-direction:column;gap:4px;align-items:center}
+.brand-title{font-size:32px;font-weight:700}
+.brand-subtitle{font-size:14px;opacity:.9}
+
+.steps-inline{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 10px 0;padding:0;list-style:none}
+.steps-inline li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:4px 10px;font-size:13px;color:#fff;}
+.steps-inline li2{display:flex;align-items:center;gap:8px;background:rgba(31,74,197,.14);border:1px solid rgba(16,39,71,.28);border-radius:12px;padding:4px 10px;font-size:13px;color:#fff;}
+.steps-inline .step-index{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#1f4ac5;color:#fff;font-weight:700;font-size:12px}
+
+.input-help{font-size:12px;color:#475569;margin-top:6px}
+#topK.simple{width:100px !important}
+.is-valid{border-color:#16a34a!important; box-shadow:0 0 0 3px rgba(22,163,74,.15)!important}
+.is-invalid{border-color:#dc2626!important; box-shadow:0 0 0 3px rgba(220,38,38,.12)!important}
+
+.badge-neutral{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:600;background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe}
+
+.btn{font-weight:700} /* ลดจาก 800 -> 700 */
+.btn:focus-visible{outline:3px solid #7aa2ff; outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+}
+
+.spinner{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;animation:spin .8s linear infinite;margin-right:8px;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.overlay .bar span{transition:width .45s cubic-bezier(.22,.61,.36,1)} /* ease-out */
+
+.result-card{border:1px solid rgba(255,255,255,.4);box-shadow:0 2px 6px rgba(0,0,0,.08), 0 12px 20px rgba(0,0,0,.08)}
+.result-card h3{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);background-image:linear-gradient(0deg, rgba(255,255,255,.06), rgba(255,255,255,0))}
+
+.row-ability{margin:.25rem 0;padding:.25rem .5rem;border-radius:8px}
+.row-ability.row-miss{background:#fff1f2;border:1px solid #fecdd3}
+.row-ability.row-extra{background:#eef2ff;border:1px solid #c7d2fe}
+
+.btn-copy{margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc;cursor:pointer;font-family:"Kanit",sans-serif;font-weight:600}
+.btn-copy:hover{background:#eef2f7}
+
+.result-card .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* lighten badge contrasts a bit */
+
+/* Tooltips stay readable */
+[data-tooltip]{position:relative}
+
+
+
+
+/* Icon copy button (small/ghost) */
+.btn-copy{
+  background:transparent;border:1px solid transparent;border-radius:10px;
+  padding:6px;line-height:0;color:#334155;cursor:pointer;
+}
+.btn-copy:hover{background:#f1f5f9;border-color:#e2e8f0}
+.btn-copy:focus-visible{outline:2px solid #7aa2ff; outline-offset:2px}
+
+/* --- Fixed header & steps in header --- */
+:root{ --header-h: 0px; }
+body{ padding-top: var(--header-h); }
+header{background:linear-gradient(180deg,#4e73df,#0a1d55);color:#fff;padding:8px 12px;text-align:center;font-size:26px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.2);position:fixed;top:0;left:0;right:0;z-index: 1200;}
+header .brand{ padding-top:6px; }
+.steps-in-header{background:linear-gradient(180deg,#4e73df,#0a1d55);color:#fff;padding:8px 12px;text-align:center;font-size:26px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.2);position:fixed;top:0;left:0;right:0;z-index: 1200;}
+@media (max-width:640px){
+  .steps-in-header{background:linear-gradient(180deg,#4e73df,#0a1d55);color:#fff;padding:8px 12px;text-align:center;font-size:26px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.2);position:fixed;top:0;left:0;right:0;z-index: 1200;}
+  .steps-in-header li{ font-size:12px; padding:6px 8px }
+  .brand-title{ font-size:26px }
+}
+
+
+/* Improve readability of steps in fixed header */
+header{background:linear-gradient(180deg,#4e73df,#0a1d55);color:#fff;padding:8px 12px;text-align:center;font-size:26px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.2);position:fixed;top:0;left:0;right:0;z-index: 1200;}
+.steps-in-header{background:linear-gradient(180deg,#4e73df,#0a1d55);color:#fff;padding:8px 12px;text-align:center;font-size:26px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.2);position:fixed;top:0;left:0;right:0;z-index: 1200;}
+.steps-inline li{margin:6 6px;padding:4px 10px;font-size:13px;border-radius:12px;background:rgba(255,255,255,0.15);display:inline-block;}
+.steps-inline .step-index{
+  background:#ffffff !important;
+  color:#1f4ac5 !important;
+  box-shadow:0 1px 2px rgba(0,0,0,.18);
+}
+@media (max-width:640px){
+  .steps-inline li{margin:0 6px;padding:4px 10px;font-size:13px;border-radius:12px;background:rgba(255,255,255,0.15);display:inline-block;}
+}
+
+/* Body-level tooltip to avoid stacking/overflow issues */
+.jewel-tooltip{
+  position: fixed;
+  top: 0; left: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: #0b1020;
+  color: #fff;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 360px;
+  box-shadow: 0 12px 28px rgba(0,0,0,.32);
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity .12s ease;
+  white-space: pre-line;
+}
+.jewel-tooltip.show{ opacity: 1; }
+
+
+/* Brand title in header */
+.brand{display:flex;flex-direction:column;gap:4px;align-items:center}
+.brand-title{font-size:32px;font-weight:700;color:#fff}
+.steps-in-header{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.steps-inline li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 10px;font-size:13px;color:#fff}
+.steps-inline .step-index{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#1f4ac5;font-weight:700;font-size:12px}
+
+
+/* Ensure brand title shows above steps inside header */
+.brand-title{margin:0 0 8px 0; font-size:32px; font-weight:700; color:#fff}
+.steps-in-header{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:0}
+.steps-inline .step-index{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#1f4ac5;font-weight:700;font-size:12px}
+.steps-inline li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 10px;font-size:13px;color:#fff}
+
+
+/* Non-sticky steps bar under header */
+.steps-bar{display:flex;flex-direction: column;align-items: center;text-align: center;justify-content:center;padding:4px 0 0 0;background:transparent;box-shadow:none;}
+/* Reuse capsule style already defined for .steps-inline li & .step-index */
+
+
+/* Steps-bar on light background: softer capsules */
+.steps-bar .steps-inline{display:flex;flex-wrap:wrap;gap:4px;margin:5px;padding:5px;list-style:none}
+.steps-bar .steps-inline li{
+  background:#f1f5f9;
+  border:1px solid #668aee;
+  color:#334155;
+  border-radius:999px;
+  padding:6px 12px;
+  font-size:13px;
+  display:flex;align-items:center;gap:4px;
+}
+  .steps-bar .steps-inline li2{
+  background:#668aee;
+  border:1px solid #1754a9;
+  color:#ffffff;
+  border-radius:999px;
+  padding:6px 12px;
+  font-size:13px;
+  display:flex;align-items:center;gap:4px;
+}
+.steps-bar .step-index{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;
+  background:#1f4ac5;color:#fff;font-weight:700;font-size:12px;
+}
+  .steps-bar .steps-topic{
+  background:#334155;
+  border:1px solid #102747;
+  color:#f1f5f9;
+  border-radius:999px;
+  padding:6px 10px;
+  font-size:13px;
+  display:flex;align-items:center;gap:8px;
+}
+
+
+/* --- Jewel item presentation (center + bold + gray background) --- */
+.jewel-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.jewel-column{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-weight:600;
+  background:#f1f5f9;
+  color:#111827;
+  border:1px solid #e2e8f0;
+  border-radius:14px;
+  min-height:52px;
+  padding:8px 10px;
+  box-sizing:border-box;
+  font-size:14px
+}
+
+
+/* === Adopt result-card + tooltip look from index.html === */
+/* result-card box + grid */
+.result-card{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:auto auto;
+  gap:10px;
+  background:#fff;
+  border-radius:15px;
+  box-shadow:0 6px 18px rgba(0,0,0,.15);
+  padding:14px;
+}
+.result-card h3{ margin:0; color:#fff; padding:6px 18px; border-radius:8px; text-shadow:0 1px 2px rgba(0,0,0,.35); }
+
+/* head layout */
+.result-card .card-head{
+  grid-column:1 / -1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.result-card .card-head .badges{ margin-left:auto; display:flex; flex-wrap:wrap; gap:8px; }
+
+/* jewel list */
+.jewel-wrap{ grid-column:1 / -1; }
+.jewel-columns{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.jewel-column{
+  background:#f1f3f5; border-radius:10px; padding:4px;
+  text-align:center; font-weight:600; font-size:14px; line-height:1.0;
+  min-height:32px; display:flex; align-items:center; justify-content:center;
+  position:relative; cursor:default;
+}
+
+/* info block */
+.card-info{ grid-column:1 / -1; background:#f7f7f8; border-radius:10px; padding:8px; font-size:14px; }
+.card-info p{ margin:2px 0; }
+
+/* rank color chips */
+.rank-1  h3{ background:#B91C1C; } /* red 700 */
+.rank-2  h3{ background:#E11D48; } /* rose 600 */
+.rank-3  h3{ background:#A21CAF; } /* fuchsia 700 */
+.rank-4  h3{ background:#6D28D9; } /* violet 700 */
+.rank-5  h3{ background:#3730A3; } /* indigo 800 */
+.rank-6  h3{ background:#1D4ED8; }
+.rank-7  h3{ background:#0369A1; }
+.rank-8  h3{ background:#0F766E; }
+.rank-9  h3{ background:#047857; }
+.rank-10 h3{ background:#15803D; }
+.rank-11 h3{ background:#3F6212; }
+.rank-12 h3{ background:#B45309; }
+.rank-13 h3{ background:#C2410C; }
+.rank-14 h3{ background:#EA580C; }
+.rank-15 h3{ background:#8B4513; }
+.rank-16 h3{ background:#A15C2F; }
+.rank-17 h3{ background:#7A6A58; }
+.rank-18 h3{ background:#475569; }
+.rank-19 h3{ background:#334155; }
+.rank-20 h3{ background:#0B0F14; }
+
+/* Body-level tooltip styled like index.html bubble */
+.jewel-tooltip{
+  position: fixed;
+  top: 0; left: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: rgba(0,0,0,.85);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  max-width: 360px;
+  box-shadow: 0 8px 18px rgba(0,0,0,.25);
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity .12s ease;
+  white-space: pre-line;
+}
+.jewel-tooltip.show{ opacity:1; }
+@media (max-width:1024px){
+  .result-card{ grid-template-columns:1fr; }
+}
+
+/* === Custom Font Size Adjustments for Mobile === */
+@media (max-width: 768px){
+  .btn { font-size: 15px !important; } /* ปุ่มค้นหา + รีเซ็ต */
+  .result-card { font-size: 13px !important; } /* ลดขนาดข้อความบนการ์ด */
+  .result-card h3 { font-size: 15px !important; }
+  .card-info { font-size: 12.5px !important; }
+  header{background:linear-gradient(180deg,#4e73df,#0a1d55);color:#fff;padding:8px 12px;text-align:center;font-size:26px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.2);position:fixed;top:0;left:0;right:0;z-index: 1200;}
+  h2{font-size:clamp(18px,4.5vw,22px)}
+  .grid{grid-template-columns:1fr}
+  .jewel-columns{grid-template-columns:1fr 1fr;gap:6px;font-size: 14px;font-weight:600!important}
+  .ts-wrapper.single .ts-control .item,
+  .ts-wrapper.single .ts-control input{font-size:clamp(14px,3.2vw,16px)!important}
+  .ts-wrapper .ts-control{min-height:44px}
+}
+.hint-text{
+  font-size:13.5px;
+  color:#555;
+  margin:6px 0 12px 0;
+}
+.site-footer {
+  text-align: center;
+  font-size: 13px;
+  color: #555;
+  margin-top: 3px;
+  padding: 3px;
+  border-top: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+.credit-floating {
+  position: fixed;
+  bottom: 8px;
+  right: 12px;
+  font-size: 10px;
+  color: rgba(255,255,255,0.8);   /* สีขาวโปร่งเล็กน้อย */
+  background: rgba(0,0,0,0.5);   /* พื้นหลังดำใส */
+  padding: 4px 8px;
+  border-radius: 6px;
+  z-index: 2000;                  /* ให้อยู่เหนือ element อื่นๆ */
+  font-family: "Kanit", sans-serif;
+}
+.credit-floating:hover {
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+}
+
+
+/* === Consent Toast (blocking) === */
+.toast-consent{
+  position: fixed;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  color: #000000;
+  padding: 18px 20px;
+  border-radius: 14px;
+  box-shadow: 0 16px 36px rgba(0,0,0,.35);
+  z-index: 2000;
+  width: min(90vw, 560px);
+  text-align: center;
+}
+.toast-consent.hidden{ display: none; }
+.toast-consent__title{ font-weight: 700; font-size: 18px; margin: 0 0 6px 0; }
+.toast-consent__msg{ font-size: 15px; line-height: 1.6; }
+.toast-consent__actions{ margin-top: 12px; display: flex; gap: 10px; justify-content: center; }
+.toast-consent .btn{ flex: 0 0 auto; min-width: 120px; }
+@media (max-width: 480px){
+  .toast-consent{ padding: 16px; }
+  .toast-consent__msg{ font-size: 14px; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- Consent toast shown on first visit -->
+<div id="consentToast" class="toast-consent hidden" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+  <h3 id="consentTitle" class="toast-consent__title" style="font-size: 32px;color: #2e59d9;">โปรดทราบ</h3>
+  <p class="toast-consent__msg" style="font-size: 20px;">เว็บไซต์นี้จัดทำขึ้นโดย <strong>บุคคลทั่วไป</strong> <br> ทาง LINE เกมเศรษฐี ไม่มีส่วนเกี่ยวข้องใด ๆ กับเว็บไซต์นี้</p>
+  <div class="toast-consent__actions">
+    <button id="consentOk" type="button" class="btn btn--primary">รับทราบ</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <h1 class="brand-title">ระบบค้นหาเซ็ตจี้เกมเศรษฐี</h1>
+  </div>
+  </header>
+<div class="steps-bar" role="navigation" aria-label="ขั้นตอนการใช้งาน">
+  <ol class="steps-inline">
+    <li2>ขั้นตอนการใช้งาน >></li2>
+    <li style="margin-left: 0px !important; margin-right: 0px !important;"><span class="step-index">1</span> เลือกความสามารถ (สูงสุด 14)</li>
+    <li style="margin-left: 0px !important; margin-right: 0px !important;"><span class="step-index">2</span> ใส่จำนวนเซ็ต (3–20)</li>
+    <li style="margin-left: 0px !important; margin-right: 0px !important;"><span class="step-index">3</span> กดปุ่ม “ค้นหาเซ็ตจี้ที่ดีที่สุด”</li>
+  </ol>
+</div>
+
+<div id="overlay" class="overlay" aria-hidden="true" aria-busy="false">
+  <div class="loader">
+    <div id="progressText" style="color: white;" role="status" aria-live="polite">กำลังโหลดข้อมูล…</div>
+    <div class="bar"><span id="progressBar"></span></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite">✅ โหลดข้อมูลอัปเดตล่าสุดเรียบร้อย เริ่มจัดเซ็ตจี้กันเลย!</div>
+
+<main>
+  <section>
+    <h2 class="head-with-counter">
+      <span>🎯 เลือกความสามารถสูงสุด 14 อย่าง</span>
+      <span id="selectedCounter" class="sel-counter">เลือกแล้ว 0/14</span>
+    </h2>
+
+    
+    
+    <div id="minHint" class="hint hint--error">
+
+    </div>
+
+    <div id="desiredSelects" class="grid"></div>
+
+    <!-- 2 columns 1 row: จำนวนเซ็ต + เฉพาะ [ดาร์ค] -->
+    <!-- เลือกตัวละคร (ล็อกจี้ [ลิงก์]) -->
+<div class="row-two-col" id="charRow">
+  <div class="col">
+    <label for="charSelect"><strong>เลือกตัวละคร (เพื่อบังคับจี้ [ลิงก์])</strong></label>
+    <select id="charSelect" class="mobile-hidden" style="min-height:44px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px">
+      <option value="">— ไม่ระบุ —</option>
+    </select>
+    <div class="input-help">ถ้าเลือก ระบบจะล็อก 1 ใน 4 จี้ให้เป็นจี้ <span class="badge-neutral">[ลิงก์]</span> สำหรับตัวละครนั้น</div>
+  </div>
+</div>
+<div class="row-two-col">
+      <div class="col">
+        <label for="topK"><strong>จำนวนเซ็ตที่ต้องการ:</strong></label>
+        <input id="topK" class="simple" type="number" placeholder="3-20" inputmode="numeric" pattern="[0-9]*" min="3" max="20" style="margin-left:8px;width:100px;font-size: 18px;font-family: Kanit;">
+    
+      </div>
+      <div class="col">
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;min-height:44px">
+          <input type="checkbox" id="darkOnly" class="checkbox-lg" aria-label="แสดงเฉพาะจี้ดาร์ค">
+          <span>แสดงผลเฉพาะจี้ <span class="badge-neutral" title="แสดงเฉพาะจี้ที่ชื่อขึ้นต้นด้วย [ดาร์ค]">[ดาร์ค]</span> (เร็วกว่า)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="row-actions">
+  <button id="calcBtn" class="btn btn--primary" onclick="calculate()">ค้นหาเซ็ตจี้</button>
+  <button id="shareBtn" type="button" class="btn btn--secondary">แชร์ให้เพื่อน</button>
+  <button id="resetBtn" class="btn btn--danger" onclick="resetAll()">รีเซ็ต</button>
+</div>
+
+
+    <!-- Sticky CTA (mobile/tablet only) -->
+   <div class="cta-bar" aria-label="ตัวเลือกด่วน">
+  <button id="calcBtn2" class="btn btn--primary" onclick="calculate()">ค้นหาเซ็ตจี้</button>
+  <button id="shareBtn2" type="button" class="btn btn--secondary">แชร์ให้เพื่อน</button>
+  <button id="resetBtn2" class="btn btn--danger" onclick="resetAll()">รีเซ็ต</button>
+</div>
+
+  </section>
+
+  <section>
+    <h2 id="resultTitle">💖 เซ็ตจี้ที่ดีที่สุด</h2>
+    <p id="tooltipHint" class="hint-text"></p>
+    <div id="result" class="grid-results"></div>
+  </section>
+</main>
+
+<script>
+const SHEET_ID = "1QYMUnTbalZ2gIGdVJiCwxLucc-e7d_nUustjy-7Ody4";
+const GVIZ_JSONP_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+
+const MAX_SELECTS = 14;
+const MIN_SELECTS = 4;
+const DARK_PREFIX = "[ดาร์ค]";
+
+let jewels = [];
+let jewelPool = [];
+let tomSelects = [];
+let worker = null; // ← จะสร้างหลัง DOMContentLoaded
+
+const overlay = document.getElementById('overlay');
+const progressText = document.getElementById('progressText');
+const progressBar = document.getElementById('progressBar');
+const calcBtn = document.getElementById('calcBtn');
+const calcBtn2 = document.getElementById('calcBtn2');
+const topKInput = document.getElementById('topK');
+const toast = document.getElementById('toast');
+const resultTitle = document.getElementById('resultTitle');
+const minHint = document.getElementById('minHint');
+const darkOnly = document.getElementById('darkOnly');
+const selectedCounter = document.getElementById('selectedCounter');
+
+
+function showLoading(msg){
+  overlay.classList.add('show');
+  overlay.setAttribute('aria-hidden','false');
+  overlay.setAttribute('aria-busy','true');
+  setProgress(10,msg||'');
+
+  const setBusy = (btn)=>{
+    if(!btn) return;
+    if(!btn.dataset.original){ btn.dataset.original = btn.innerHTML; }
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> กำลังคำนวณ…';
+    btn.setAttribute('aria-live','assertive');
+  };
+  setBusy(calcBtn);
+  setBusy(calcBtn2);
+}
+    
+
+function hideLoading(){
+  overlay.classList.remove('show');
+  overlay.setAttribute('aria-hidden','true');
+  overlay.setAttribute('aria-busy','false');
+  const unsetBusy = (btn)=>{
+    if(!btn) return;
+    btn.disabled = false;
+    if(btn.dataset.original){ btn.innerHTML = btn.dataset.original; }
+    btn.removeAttribute('aria-live');
+  };
+  unsetBusy(calcBtn);
+  unsetBusy(calcBtn2);
+  updateCalcAvailability();
+}
+    
+function setProgress(p,msg){ progressBar.style.width = Math.max(0,Math.min(100,p))+'%'; if(msg) progressText.innerHTML = msg;; }
+/* ===== ETA helpers for progress ===== */
+let __etaState = { start: 0, smoothSec: null };
+
+function __formatETA(sec){
+  sec = Math.max(0, Math.round(sec)); // ปัดเป็นวินาที
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return `${h} ชม. ${m} นาที ${s} วินาที`;
+  if (m > 0) return `${m} นาที ${s} วินาที`;
+  return `${s} วินาที`;
+}
+function showToast(text, ms=3000){
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(()=> toast.classList.add('hide'), ms-250);
+  setTimeout(()=> { toast.classList.remove('show','hide'); }, ms);
+}
+
+async function waitForTomSelect(maxMs=3000){
+  const t0 = performance.now();
+  while (typeof window.TomSelect !== 'function'){
+    if (performance.now()-t0 > maxMs) return false;
+    await new Promise(r=>setTimeout(r,50));
+  }
+  return true;
+}
+
+function updateCalcAvailability(){
+  const count = getDesired().length;
+  // ปุ่มพร้อม/ไม่พร้อม + ข้อความแนะนำ
+  if (count < MIN_SELECTS){
+    calcBtn.disabled = true;
+    calcBtn2.disabled = true;
+    minHint.classList.remove('hint--ok');
+    minHint.classList.add('hint--error');
+    minHint.innerHTML = `<span class="dot"></span><span>เลือกอีก ${MIN_SELECTS - count} อย่างเพื่อเริ่มค้นหา (ขั้นต่ำ ${MIN_SELECTS} ความสามารถ)</span>`;
+  }else{
+    calcBtn.disabled = false;
+    calcBtn2.disabled = false;
+    minHint.classList.remove('hint--error');
+    minHint.classList.add('hint--ok');
+    minHint.innerHTML = `<span class="dot"></span><span>พร้อมค้นหาเซ็ตจี้แล้ว</span>`;
+  }
+  // ตัวนับหัวข้อ
+  if (selectedCounter){
+    selectedCounter.textContent = `เลือกแล้ว ${count}/${MAX_SELECTS}`;
+  }
+}
+
+function makeNativeSelects(options=[]){
+  const wrap=document.getElementById('desiredSelects'); wrap.innerHTML='';
+  for(let i=0;i<MAX_SELECTS;i++){
+    const sel=document.createElement('select');
+    sel.id=`desired${i}`;
+    sel.style.minHeight='44px';
+    sel.style.border='1px solid #cbd5e1';
+    sel.style.borderRadius='8px';
+    sel.style.padding='8px 10px';
+    const blank = document.createElement('option'); blank.value=''; blank.textContent='';
+    sel.appendChild(blank);
+    options.forEach(op=>{
+      const opt=document.createElement('option'); opt.value=op; opt.textContent=op; sel.appendChild(opt);
+    });
+    sel.addEventListener('change', ()=>{
+      updateCalcAvailability();
+      ensureMobileCascade(); // progressive
+    });
+    wrap.appendChild(sel);
+  }
+  tomSelects = [];
+  ensureMobileCascade();
+  updateCalcAvailability();
+}
+
+async function makeTomSelects(options=[]){
+  const ready = await waitForTomSelect();
+  const wrap=document.getElementById('desiredSelects'); wrap.innerHTML='';
+  for(let i=0;i<MAX_SELECTS;i++){
+    const sel=document.createElement('select');
+    sel.id=`desired${i}`;
+    sel.innerHTML = `<option value=""></option>` + options.map(s=>`<option value="${s}">${s}</option>`).join('');
+    wrap.appendChild(sel);
+  }
+  if(!ready){ makeNativeSelects(options); return; }
+  tomSelects = [];
+  for(let i=0;i<MAX_SELECTS;i++){
+    const sel = document.getElementById(`desired${i}`);
+    const ts = new TomSelect(sel,{create:false,allowEmptyOption:true,placeholder:'',plugins:{clear_button:{title:'ลบค่า'}}});
+    ts.on('change',val=>{
+      if(!val) { updateCalcAvailability(); ensureMobileCascade(); return; }
+      const others=tomSelects.filter(t=>t!==ts).map(t=>t.getValue());
+      if(others.includes(val)){ alert(`⚠️ "${val}" เลือกไปแล้ว กรุณาเลือกใหม่`); ts.clear(); }
+      updateCalcAvailability();
+      ensureMobileCascade();
+    });
+    tomSelects.push(ts);
+  }
+  ensureMobileCascade();
+  updateCalcAvailability();
+}
+
+function getDesired(){
+  if (tomSelects.length){
+    return tomSelects.map(ts=>ts.getValue()).filter(Boolean);
+  }else{
+    const wrap=document.getElementById('desiredSelects');
+    return [...wrap.querySelectorAll('select')].map(s=>s.value).filter(Boolean);
+  }
+}
+
+function getSelectValueAt(i){
+  if (tomSelects.length){
+    const ts = tomSelects[i];
+    return ts ? ts.getValue() : '';
+  }else{
+    const el = document.getElementById(`desired${i}`);
+    return el ? el.value : '';
+  }
+}
+
+function hideSelectAt(i){
+  if (tomSelects.length){
+    const ts = tomSelects[i];
+    if (ts && ts.wrapper) ts.wrapper.classList.add('mobile-hidden');
+  }else{
+    const el = document.getElementById(`desired${i}`);
+    if (el) el.classList.add('mobile-hidden');
+  }
+}
+function showSelectAt(i){
+  if (tomSelects.length){
+    const ts = tomSelects[i];
+    if (ts && ts.wrapper) ts.wrapper.classList.remove('mobile-hidden');
+  }else{
+    const el = document.getElementById(`desired${i}`);
+    if (el) el.classList.remove('mobile-hidden');
+  }
+}
+
+/* ===== Progressive reveal (mobile) ===== */
+const START_VISIBLE_MOBILE = 4;
+function isMobileProgressive(){
+  return window.matchMedia('(max-width: 768px)').matches;
+}
+function ensureMobileCascade(){
+  if (!isMobileProgressive()){
+    for (let i=0;i<MAX_SELECTS;i++) showSelectAt(i);
+    return;
+  }
+  let visible = START_VISIBLE_MOBILE;
+  for (let i=0;i<MAX_SELECTS;i++){
+    if (i < visible){
+      const val = getSelectValueAt(i);
+      if (val && i === visible - 1){
+        visible++;
+      }
+    }
+  }
+  if (visible > MAX_SELECTS) visible = MAX_SELECTS;
+  for (let i=0;i<MAX_SELECTS;i++){
+    if (i < visible) showSelectAt(i); else hideSelectAt(i);
+  }
+}
+
+function toNumber(val){
+  if(typeof val === 'number') return val;
+  const s = String(val ?? '').replace(/[, ]+/g,'').replace('%','');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+// Trim ID ตั้งแต่ต้น
+function normalizeByHeaders(rows){
+  return rows.map((r,i)=>{
+    const rawId = r["ID"];
+    const id = (rawId != null ? String(rawId) : `Jewel${i+1}`).trim();
+    const substats=[];
+    if(r["Substat1"]) substats.push({name:String(r["Substat1"]).trim(), value: toNumber(r["Value1"])});
+    if(r["Substat2"]) substats.push({name:String(r["Substat2"]).trim(), value: toNumber(r["Value2"])});
+    if(r["Substat3"]) substats.push({name:String(r["Substat3"]).trim(), value: toNumber(r["Value3"])});
+    if(r["Substat4"]) substats.push({name:String(r["Substat4"]).trim(), value: toNumber(r["Value4"])});
+    if(r["Substat5"]) substats.push({name:String(r["Substat5"]).trim(), value: toNumber(r["Value5"])});
+    return { id, substats };
+  }).filter(j=>j.substats.length>0);
+}
+
+function fetchGVizJSONP(){
+  return new Promise((resolve, reject)=>{
+    const oldGoogle = window.google;
+    window.google = window.google || {};
+    window.google.visualization = window.google.visualization || {};
+    let done = false;
+
+    window.google.visualization.Query = {
+      setResponse: (payload)=>{
+        try{
+          if(!payload || !payload.table) throw new Error('GViz payload ว่าง');
+          const table = payload.table;
+          const cols = (table.cols||[]).map(c=> (c.label||c.id||'').toString().trim());
+          const rows = (table.rows||[]).map(r=>{
+            const obj={};
+            cols.forEach((label,idx)=>{
+              const cell = r.c[idx];
+              obj[label] = cell ? (cell.v ?? cell.f ?? '') : '';
+            });
+            return obj;
+          });
+          const data = normalizeByHeaders(rows);
+          done = true;
+          resolve(data);
+        }catch(err){
+          done = true;
+          reject(err);
+        }finally{
+          cleanup();
+        }
+      }
+    };
+
+    function cleanup(){
+      if(script && script.parentNode) script.parentNode.removeChild(script);
+      if(oldGoogle !== undefined) window.google = oldGoogle;
+    }
+
+    const script = document.createElement('script');
+    script.src = GVIZ_JSONP_URL + '&rand=' + Date.now();
+    script.onerror = ()=>{ if(!done){ done=true; cleanup(); reject(new Error('โหลดสคริปต์ GViz ไม่ได้')); } };
+    document.head.appendChild(script);
+
+    setTimeout(()=>{ if(!done){ done=true; cleanup(); reject(new Error('GViz timeout')); } }, 15000);
+  });
+}
+
+// prefix checker
+function isDarkId(id){
+  return typeof id === 'string' && id.trim().startsWith(DARK_PREFIX);
+}
+
+function computeJewelPool(){
+  const useDarkOnly = !!darkOnly?.checked;
+  if(useDarkOnly){
+    return jewels.filter(j => isDarkId(j.id));
+  }
+  return jewels.slice();
+}
+
+const SPEED_CFG = { CANDIDATE_LIMIT: 100000 };
+function buildCandidates(desired, sourceJewels){
+  const bitIndex = new Map(desired.map((n,i)=>[n,i]));
+  return sourceJewels.map(j=>{
+    let mask=0, score=0, otherNames=[];
+    for(const s of j.substats){
+      const idx=bitIndex.get(s.name);
+      if(idx!==undefined){ mask|=(1<<idx); score+=toNumber(s.value); }
+      else{ otherNames.push(s.name); }
+    }
+    return { id:j.id, mask, score, otherNames };
+  }).filter(m=>m.mask!==0)
+    .sort((a,b)=>b.score-a.score)
+    .slice(0, SPEED_CFG.CANDIDATE_LIMIT);
+}
+
+// ← สร้าง Worker หลัง DOMContentLoaded และใช้ ASCII ล้วน
+function createWorker(){
+  const workerCode = `
+    self.onmessage = (e) => {
+      const { desired, cand, topK } = e.data;
+      const desiredMaskAll = (1 << desired.length) - 1;
+      const n = cand.length;
+      const totalCombos = n * (n - 1) * (n - 2) * (n - 3) / 24;
+      let done = 0, lastEmit = 0;
+      const best = [];
+      const pushTop = (item) => {
+        best.push(item);
+        best.sort((a,b)=> (a.notMiss - b.notMiss) || (b.extraCount - a.extraCount) || (b.totalValue - a.totalValue) );
+        if (best.length > topK) best.pop();
+      };
+      for (let a = 0; a < n - 3; a++) {
+        for (let b = a + 1; b < n - 2; b++) {
+          const maskAB = cand[a].mask | cand[b].mask; const scoreAB = cand[a].score + cand[b].score;
+          for (let c = b + 1; c < n - 1; c++) {
+            const maskABC = maskAB | cand[c].mask; const scoreABC = scoreAB + cand[c].score;
+            for (let d = c + 1; d < n; d++) {
+              const mask = maskABC | cand[d].mask; const totalValue = scoreABC + cand[d].score;
+              const notMask = desiredMaskAll & (~mask);
+              let notMiss = 0, notIdx = [];
+              for (let i = 0; i < desired.length; i++) { if ((notMask >> i) & 1) { notMiss++; notIdx.push(i); } }
+              const setExtra = new Set();
+              cand[a].otherNames.forEach(x=>setExtra.add(x));
+              cand[b].otherNames.forEach(x=>setExtra.add(x));
+              cand[c].otherNames.forEach(x=>setExtra.add(x));
+              cand[d].otherNames.forEach(x=>setExtra.add(x));
+              const extraCount = setExtra.size;
+              pushTop({ ids:[cand[a].id,cand[b].id,cand[c].id,cand[d].id], notMiss, notIdx, totalValue, extraCount });
+              done++; if (done - lastEmit > 5000) { lastEmit = done; self.postMessage({ type:'progress', p: Math.round(done/totalCombos*100) }); }
+            }
+          }
+        }
+      }
+      self.postMessage({ type:'result', best });
+    };
+  `;
+  const url = URL.createObjectURL(new Blob([workerCode], {type:'application/javascript'}));
+  return new Worker(url);
+}
+
+/* ====== คำนวณ ====== */
+async function calculate(){
+  const desired = getDesired();
+  if(!desired || desired.length < MIN_SELECTS){
+    alert(`⚠️ กรุณาเลือกความสามารถอย่างน้อย ${MIN_SELECTS} อย่างก่อน`);
+    return;
+  }
+
+  try{
+    if (!jewels || jewels.length === 0){
+      showLoading('กำลังโหลดข้อมูลอัปเดตล่าสุด');
+      jewels = await fetchGVizJSONP();
+      hideLoading();
+    }
+
+    jewelPool = computeJewelPool();
+
+    if(jewelPool.length < 4){
+      const filterMsg = darkOnly.checked ? `ภายใต้การกรองชื่อขึ้นต้น "${DARK_PREFIX}"` : '';
+      alert(`จี้ที่ใช้คำนวณมีไม่พอ 4 ชิ้น ${filterMsg ? '('+filterMsg+')' : ''}`);
+      return;
+    }
+
+    let topK = parseInt((topKInput?.value || '').trim(),10);
+    if(isNaN(topK)) topK = 5;
+    if(topK < 3) topK = 3;
+    if(topK > 20) topK = 20;
+    if(topKInput) topKInput.value = String(topK);
+
+    const cand = buildCandidates(desired, jewelPool);
+    if(cand.length<4){
+      alert("จี้ที่เข้าข่ายน้อยเกินไปสำหรับเงื่อนไขที่ตั้งไว้");
+      return;
+    }
+
+    resultTitle.textContent = `💖 เซ็ตจี้ที่ดีที่สุด Top ${topK}`;
+    showLoading('กำลังค้นหาเซ็ตจี้ที่ดีที่สุด...');
+    setProgress(10,'เริ่มค้นหาเซ็ตจี้ที่ดีที่สุด');
+
+    // ส่งงานให้ worker
+    __etaState.start = performance.now(); 
+    __etaState.smoothSec = null;
+    worker.postMessage({ desired, cand, topK });
+  }catch(err){
+    hideLoading();
+    alert("เกิดข้อผิดพลาดในการดึง/ประมวลผลข้อมูล:\n\n" + (err?.message || err));
+  }
+}
+
+function renderResults(best){
+  const container=document.getElementById('result'); container.innerHTML='';
+  const pool = (jewelPool && jewelPool.length) ? jewelPool : jewels;
+
+  const desired = getDesired()||[];
+  best.forEach((r,i)=>{
+    const card=document.createElement('div'); card.className=`result-card rank-${i+1}`; card.style.animationDelay=`${i*0.25}s`;
+    const group = r.ids.map(id => pool.find(j=>j.id===id));
+
+    const jewelCols = group.map(j=>{
+      const tooltip = j.substats.map(s=>{
+        const icon = desired.includes(s.name)?'✅':'✨';
+        return `${icon} ${s.name}: ${s.value}%`;
+      }).join('\n');
+      return `<div class="jewel-column" data-tooltip="${tooltip}">${j.id}</div>`;
+    }).filter(Boolean).join('');
+
+    const notList = desired.filter((_,idx)=> r.notIdx.includes(idx));
+    const allNames = new Set(); group.filter(Boolean).forEach(j=>j.substats.forEach(s=>allNames.add(s.name)));
+    const extra = [...allNames].filter(nm => !desired.includes(nm));
+    const matchedCount = desired.length - notList.length;
+
+    
+    const badgesHTML = `
+      <div class="badges" aria-label="สรุปความตรงใจ">
+        <span class="badge badge--match" title="ความสามารถที่เลือกไว้ตรงครบ">✅ ตรงเป๊ะ ${matchedCount}</span>
+        <span class="badge badge--not" title="จำนวนที่ยังไม่ตรงกับที่เลือก">🔴 หายไป ${notList.length}</span>
+        <span class="badge badge--extra" title="ความสามารถที่ได้เพิ่มจากเซ็ตนี้">✨ ได้เพิ่ม ${extra.length}</span>
+      </div>`;
+    
+    const notMatchHTML = notList.length ? `<div class="row-ability row-miss"><strong>หายไป:</strong> ${notList.join(', ')}</div>` : '';
+    const extraHTML = extra.length ? `<div class="row-ability row-extra"><strong>ได้เพิ่ม:</strong> ${extra.join(', ')}</div>` : '';
+    const total = (r.totalValue ?? 0).toFixed(2).replace(/\.00$/,'');
+
+    const headerHTML = `
+  <div class="card-head">
+    <h3>อันดับ ${i+1}</h3>
+    ${badgesHTML}
+  </div>
+`;
+
+card.innerHTML = `
+  ${headerHTML}
+  <div class="jewel-wrap"><div class="jewel-columns">${jewelCols}</div></div>
+  <div class="card-info">
+    <p>${notMatchHTML}</p>
+    <p>${extraHTML}</p>
+    <p><strong>▸ คะแนนความเทพ = </strong> ${total} คะแนน</p>
+  </div>
+`;
+
+    // เพิ่มปุ่มคัดลอกชื่อจี้ 4 ชิ้น (ไอคอนเล็ก)
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'btn-copy';
+    const names = group.map(j=>j?.id).filter(Boolean);
+    copyBtn.setAttribute('type','button');
+    copyBtn.setAttribute('title','คัดลอกชื่อจี้ทั้ง 4');
+    copyBtn.setAttribute('aria-label','คัดลอกชื่อจี้ทั้ง 4');
+    copyBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v12h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z" fill="currentColor"/></svg>';
+    copyBtn.addEventListener('click', ()=>{
+      navigator.clipboard.writeText(names.join(', ')).then(()=>{
+        showToast('✅ คัดลอกเซ็ตจี้แล้ว');
+      });
+    });
+    const head = card.querySelector('.card-head');
+    if(head){ head.appendChild(copyBtn); } else { card.appendChild(copyBtn); }
+    container.appendChild(card);
+  });
+
+  // ถ้า Reduce Motion เปิดอยู่ ให้แน่ใจว่าการ์ดมองเห็น
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    document.querySelectorAll('.result-card').forEach(el => el.style.opacity = '1');
+  }
+}
+
+/* resetAll: ล้างช่องจำนวนเซ็ตกลับ placeholder + progressive mobile */
+function resetAll(){
+  if (tomSelects.length){
+    tomSelects.forEach(ts=> ts.clear(true));
+  }else{
+    document.querySelectorAll('#desiredSelects select').forEach(s=> s.value='');
+  }
+  if (darkOnly) darkOnly.checked = false;
+
+  if (topKInput){
+    topKInput.value = '';
+  }
+
+  document.getElementById('result').innerHTML='';
+  resultTitle.textContent = '💖 เซ็ตจี้ที่ดีที่สุด';
+
+  ensureMobileCascade();
+  updateCalcAvailability();
+  showToast('🧹 ล้างตัวเลือกและผลลัพธ์แล้ว', 2000);
+}
+
+/* แตะเพื่อแสดง tooltip ใน Toast บนอุปกรณ์สัมผัส */
+function enableTouchTooltips(){ /* mobile toast disabled by request */ }
+
+darkOnly?.addEventListener('change', ()=>{
+  document.getElementById('result').innerHTML='';
+  resultTitle.textContent = '💖 เซ็ตจี้ที่ดีที่สุด';
+});
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+  try{
+    showLoading('กำลังโหลดข้อมูลอัปเดตล่าสุด');
+    jewels = await fetchGVizJSONP();
+    const substats = [...new Set(jewels.flatMap(j=>j.substats.map(s=>s.name)))].sort();
+
+    await makeTomSelects(substats);
+    hideLoading();
+    showToast(substats.length ? '✅ โหลดข้อมูลอัปเดตล่าสุดเรียบร้อย เริ่มจัดเซ็ตจี้กันเลย!' :
+                               'ℹ️ โหลดข้อมูลได้ แต่ยังไม่พบรายการความสามารถในชีต', 2500);
+    bindShareButtons();       // ผูกอีเวนต์ปุ่มแชร์
+    applyStateFromURL(); 
+
+  }catch(err){
+    hideLoading();
+    console.warn('Fetch error:', err);
+    alert('ไม่สามารถโหลดข้อมูล ได้: ' + (err?.message || err) + '\n\nตรวจสิทธิ์แชร์เป็น "Anyone with the link – Viewer" และว่ามีหัวคอลัมน์ตามที่กำหนด');
+    await makeTomSelects([]);
+  }
+
+  // สร้าง worker
+  worker = createWorker();
+  worker.onmessage = (e)=>{
+    const msg=e.data;
+    if(msg.type==='progress'){
+
+     const p = Math.max(0, Math.min(100, msg.p));
+const now = performance.now();
+const elapsed = Math.max(0, (now - (__etaState.start || now)) / 1000);
+const f = p / 100;
+let etaSec = f > 0 ? Math.max(0, elapsed / f - elapsed) : 0;
+if (__etaState.smoothSec == null) __etaState.smoothSec = etaSec;
+else __etaState.smoothSec = __etaState.smoothSec * 0.7 + etaSec * 0.3;
+setProgress(1 + Math.round(p*1), `กำลังประมวลผล…<br>เสร็จภายใน ${__formatETA(__etaState.smoothSec)}`);
+    }else if(msg.type==='result'){
+      renderResults(msg.best);
+      hideLoading();
+    }
+  };
+
+  enableTouchTooltips();
+  ensureMobileCascade();
+
+  window.addEventListener('resize', ensureMobileCascade);
+  window.matchMedia && window.matchMedia('(max-width: 768px)').addEventListener?.('change', ensureMobileCascade);
+
+  updateCalcAvailability();
+});
+</script>
+
+<script>
+function buildShareURL(){
+  const url = new URL(location.href);
+  url.search = '';
+  const params = url.searchParams;
+
+  getDesired().forEach(v => params.append('sel', v));
+  if(topKInput?.value) params.set('k', topKInput.value);
+  if(darkOnly?.checked) params.set('dark','1');
+  params.set('auto','1');
+
+  url.search = params.toString();
+  return url.toString();
+}
+
+async function applyStateFromURL(){
+  const params = new URLSearchParams(location.search);
+  const sels = params.getAll('sel');
+  const k = params.get('k');
+  const dark = params.get('dark');
+  const auto = params.get('auto');
+
+  if(darkOnly) darkOnly.checked = (dark === '1');
+  if(topKInput && k) topKInput.value = k;
+
+  // normalize string
+  const normalize = s => (s || '').trim();
+
+  if(tomSelects.length){
+    tomSelects.forEach(ts => ts.clear(true));
+    let idx = 0;
+    for(const raw of sels){
+      const target = normalize(raw);
+      const ts = tomSelects[idx++];
+      if(!ts) break;
+
+      // หา option ที่ตรง (ทั้ง value และ text)
+      const option = Object.values(ts.options).find(opt =>
+        normalize(opt.value) === target || normalize(opt.text) === target
+      );
+
+      if(option){
+        ts.addItem(option.value, true); // ใส่ค่าแบบ silent
+      }
+    }
+  }
+
+  ensureMobileCascade();
+  updateCalcAvailability();
+
+  if(auto === '1' && getDesired().length >= MIN_SELECTS){
+    await new Promise(r => setTimeout(r,100));
+    calculate();
+  }
+}
+
+
+function bindShareButtons(){
+  const onShare = ()=>{
+    const link = buildShareURL();
+    navigator.clipboard.writeText(link).then(()=>{
+      showToast('✅ คัดลอกลิงก์แชร์แล้ว');
+    }).catch(()=>window.prompt('คัดลอกลิงก์นี้:', link));
+  };
+  document.getElementById('shareBtn')?.addEventListener('click', onShare);
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  bindShareButtons();
+  applyStateFromURL();
+});
+</script>
+
+
+<script>
+// Inline validation for topK (3-20)
+(function(){
+  const inp = document.getElementById('topK');
+  const help = document.getElementById('topKHelp');
+  if(!inp || !help) return;
+  const validate = ()=>{
+    const v = Number(inp.value);
+    if(!inp.value){
+      inp.classList.remove('is-valid','is-invalid');
+      return;
+    }
+    if(v>=3 && v<=20){
+      inp.classList.add('is-valid');
+      inp.classList.remove('is-invalid');
+      help.textContent = 'อยู่ในช่วง 3–20 พร้อมคำนวณ';
+    }else{
+      inp.classList.add('is-invalid');
+      inp.classList.remove('is-valid');
+      help.textContent = 'ใส่ค่าระหว่าง 3–20 เท่านั้น';
+    }
+  };
+  inp.addEventListener('input', validate);
+  validate();
+})();
+</script>
+<script>
+// Inline validation for topK (3-20)
+(function(){
+  const inp = document.getElementById('topK');
+  const help = document.getElementById('topKHelp');
+  if(!inp || !help) return;
+  const validate = ()=>{
+    const v = Number(inp.value);
+    if(!inp.value){
+      inp.classList.remove('is-valid','is-invalid');
+      return;
+    }
+    if(v>=3 && v<=20){
+      inp.classList.add('is-valid');
+      inp.classList.remove('is-invalid');
+      help.textContent = 'อยู่ในช่วง 3–20 พร้อมคำนวณ';
+    } else {
+      inp.classList.add('is-invalid');
+      inp.classList.remove('is-valid');
+      help.textContent = 'ใส่ค่าระหว่าง 3–20 เท่านั้น';
+    }
+  };
+  inp.addEventListener('input', validate);
+  validate();
+})();
+</script>
+<script>
+(function(){
+  function setHeaderOffset(){
+    const h = document.querySelector('header');
+    if(!h) return;
+    const px = Math.round(h.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--header-h', px + 'px');
+  }
+  window.addEventListener('load', setHeaderOffset, {once:true});
+  window.addEventListener('resize', setHeaderOffset);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(setHeaderOffset); }
+  setTimeout(setHeaderOffset, 250);
+})();
+</script>
+
+<script>
+(function(){
+  const tip = document.createElement('div');
+  tip.className = 'jewel-tooltip';
+  document.body.appendChild(tip);
+
+  function showTip(el){
+    const txt = el.getAttribute('data-tooltip');
+    if(!txt) return;
+    tip.textContent = txt;
+    tip.classList.add('show');
+    positionTip(el);
+  }
+  function hideTip(){ tip.classList.remove('show'); }
+
+  function positionTip(el){
+    const r = el.getBoundingClientRect();
+    const vw = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+    const tipRect = tip.getBoundingClientRect();
+    let cx = r.left + r.width/2;
+    let x = Math.min(Math.max(cx, 8 + tipRect.width/2), vw - 8 - tipRect.width/2);
+    let yAbove = r.top - tipRect.height - 8;
+    let y = yAbove >= 8 ? yAbove : (r.bottom + 8);
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+
+  function bind(el){
+    el.addEventListener('mouseenter', ()=>showTip(el));
+    el.addEventListener('mouseleave', hideTip);
+    el.addEventListener('mousemove', ()=>positionTip(el));
+
+    let lpTimer = null;
+    let longPressed = false;
+    let startX = 0, startY = 0;
+    const MOVE_TOL = 10;
+    const LONG_PRESS_MS = 450;
+    function clearLP(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } }
+
+    el.addEventListener('touchstart', (ev)=>{
+      if(ev.touches.length !== 1) return;
+      const t = ev.touches[0];
+      startX = t.clientX; startY = t.clientY;
+      longPressed = false;
+      clearLP();
+      lpTimer = setTimeout(()=>{ longPressed = true; showTip(el); positionTip(el); }, LONG_PRESS_MS);
+    }, {passive:true});
+
+    el.addEventListener('touchmove', (ev)=>{
+      if(!lpTimer) return;
+      const t = ev.touches[0];
+      const dx = Math.abs(t.clientX - startX);
+      const dy = Math.abs(t.clientY - startY);
+      if(dx>MOVE_TOL || dy>MOVE_TOL){ clearLP(); }
+    }, {passive:true});
+
+    el.addEventListener('touchend', ()=>{
+      if(longPressed){ setTimeout(hideTip, 1200); }
+      clearLP();
+    }, {passive:true});
+
+    el.addEventListener('touchcancel', ()=>{ clearLP(); hideTip(); }, {passive:true});
+  }
+
+  function init(){
+    document.querySelectorAll('.jewel-column[data-tooltip]').forEach(bind);
+  }
+  if(document.readyState !== 'loading') init();
+  else document.addEventListener('DOMContentLoaded', init);
+
+  const obs = new MutationObserver(muts=>{
+    muts.forEach(m=>{
+      m.addedNodes && m.addedNodes.forEach(n=>{
+        if(n.nodeType!==1) return;
+        if(n.matches && n.matches('.jewel-column[data-tooltip]')) bind(n);
+        n.querySelectorAll && n.querySelectorAll('.jewel-column[data-tooltip]').forEach(bind);
+      });
+    });
+  });
+  obs.observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+<script>
+(function(){
+  const hintEl = document.getElementById('tooltipHint');
+  function updateHint(){
+    if(window.matchMedia('(max-width:768px)').matches){
+      hintEl.textContent = "ⓘ แตะที่ชื่อจี้ เพื่อดูความสามารถของจี้";
+    } else {
+      hintEl.textContent = "ⓘ ลากเม้าส์ไปชี้ที่ชื่อจี้ เพื่อดูความสามารถของจี้";
+    }
+  }
+  window.addEventListener('resize', updateHint);
+  document.addEventListener('DOMContentLoaded', updateHint);
+  updateHint();
+})();
+</script>
+
+
+
+
+<!-- === Feedback Widget (isolated; fb-*) === -->
+<button id="fbBtn" class="fb-fab" type="button" aria-label="ส่งความคิดเห็น">Feedback</button>
+
+<div id="fbModal" class="fb-modal" aria-hidden="true">
+  <div class="fb-modal__backdrop" data-fb-close></div>
+  <div class="fb-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <div class="fb-modal__header">
+      <h3 id="fbTitle" class="fb-modal__title">ส่งความคิดเห็น</h3>
+      <button type="button" class="fb-close" data-fb-close aria-label="ปิด">×</button>
+    </div>
+    <form id="fbForm" class="fb-form">
+      <label class="fb-label">ประเภท
+        <select name="category" class="fb-input"  style="font-family: Kanit;">
+          <option value="bug">Bug / ปัญหา</option>
+          <option value="idea">ข้อเสนอแนะ</option>
+          <option value="other">อื่น ๆ</option>
+        </select>
+      </label>
+      <label class="fb-label">ข้อความ
+        <textarea name="message" class="fb-input" rows="4" placeholder="เล่าให้ฟังว่าเกิดอะไรขึ้น/อยากให้ปรับอะไร" style="font-family: Kanit;"></textarea>
+      </label>
+      <label class="fb-label">ช่องทางติดต่อกลับ
+        <input name="contact" class="fb-input" type="text" placeholder="เช่น facebook/LINE/E-mail" style="font-family: Kanit;">
+      </label>
+
+      <div class="fb-actions">
+        <button type="button" class="fb-btn fb-btn--ghost" data-fb-close>ยกเลิก</button>
+        <button type="submit" class="fb-btn fb-btn--primary">ส่งข้อความ</button>
+      </div>
+      <p id="fbNote" class="fb-note" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<!-- === Feedback Confirm Modal (isolated; fb-confirm-*) === -->
+<div id="fbConfirm" class="fb-confirm" aria-hidden="true">
+  <div class="fb-confirm__backdrop" data-fbcancel></div>
+  <div class="fb-confirm__dialog" role="dialog" aria-modal="true" aria-labelledby="fbConfirmTitle">
+    <div class="fb-confirm__header">
+      <h3 id="fbConfirmTitle" class="fb-confirm__title">ยืนยันการส่งความคิดเห็น</h3>
+      <button type="button" class="fb-confirm__close" data-fbcancel aria-label="ปิด">×</button>
+    </div>
+    <div class="fb-confirm__body">
+      <p class="fb-confirm__msg">
+        <strong class="fb-confirm__msg--alert" style="font-weight: 500;font-size: 18px;color: black;">
+          🚨 แบบฟอร์มนี้สำหรับส่งความคิดเห็นเฉพาะเว็บไซต์นี้เท่านั้น 
+        </strong>
+                <strong class="fb-confirm__msg--alert" style="font-weight: 600;font-size: 18px;text-decoration: underline;">
+          ไม่เกี่ยวกับ ตัวเกม Line เกมเศรษฐี ใด ๆ ทั้งสิ้น</strong>
+         <strong class="fb-confirm__msg--alert" style="font-weight: 500;font-size: 18px;color: black;">
+          🚨
+        </strong>
+      </p>
+    </div>
+    <div class="fb-confirm__actions">
+      <button type="button" class="fb-confirm__btn fb-confirm__btn--ghost" data-fbcancel>ยกเลิก</button>
+      <button type="button" class="fb-confirm__btn fb-confirm__btn--primary" id="fbConfirmOk">ยืนยันการส่ง</button>
+    </div>
+  </div>
+</div>
+
+
+
+<style>
+/* === Feedback widget (isolated: .fb-*) === */
+.fb-fab{
+  position:fixed; right:12px; bottom:36px;
+  z-index:999999; /* กัน element อื่นทับ */
+  border:none; border-radius:6px; padding:4px 8px;
+  font-family:"Kanit",sans-serif; font-weight:600; font-size:12px;
+  cursor:pointer; color:rgba(255,255,255,.8); background:rgba(31, 74, 197,0.75);
+  pointer-events:auto; /* เผื่อมี global css ไปตั้ง none */
+}
+.fb-fab:hover{ background:#163a9e }
+
+.fb-modal{ position:fixed; inset:0; display:none; z-index:1000000; }
+.fb-modal.show{ display:block; }
+.fb-modal__backdrop{
+  position:absolute; inset:0; background:rgba(0,0,0,.35); backdrop-filter:blur(2px);
+}
+.fb-modal__dialog{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(560px,92vw); background:#fff; border-radius:14px; box-shadow:0 12px 32px rgba(0,0,0,.25);
+  overflow:hidden; font-family:"Kanit",sans-serif;
+}
+.fb-modal__header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px; background:#f1f5f9; border-bottom:1px solid #e2e8f0;
+}
+.fb-modal__title{ margin:0; font-size:18px; color:#0b1020; }
+.fb-close{ border:none; background:transparent; font-size:22px; line-height:1; cursor:pointer; color:#334155; }
+
+.fb-form{ padding:14px 16px; }
+.fb-label{ display:block; font-weight:600; margin:8px 0 6px; color:#334155; }
+.fb-input{
+  display:block; width:90%; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:15px; background:#fff;
+}
+.fb-input:focus-visible{ outline:3px solid #7aa2ff; outline-offset:2px; }
+
+.fb-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
+.fb-btn{
+  border:none; border-radius:10px; padding:6px 14px; font-weight:600; cursor:pointer;
+  min-height:32px; font-family:"Kanit",sans-serif;font-size: 16px;
+}
+.fb-btn--ghost{ background:#f1f5f9; color:#0b1020; }
+.fb-btn--ghost:hover{ background:#e2e8f0; }
+.fb-btn--primary{ background:#2e59d9; color:#fff; }
+.fb-btn--primary:hover{ background:#1f4ac5; }
+.fb-spinner{
+  width:16px; height:16px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.6); border-top-color:#fff; display:inline-block;
+  margin-right:8px; animation:fb-spin .8s linear infinite;
+}
+@keyframes fb-spin{ to{ transform:rotate(360deg) } }
+
+.fb-note{ font-size:12.5px; color:#475569; margin:8px 0 0; }
+
+
+/* === Toast (isolated: .fb-toast-*) === */
+.fb-toast-host{
+  position:fixed;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:1000001;
+  pointer-events:none;
+}
+.fb-toast{
+  display:inline-flex; align-items:center; gap:10px; pointer-events:auto;
+  background:rgb(0, 0, 0,1); color:#fff; padding:10px 14px; border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35); font-family:"Kanit",sans-serif; font-weight:600;
+  opacity:0; transform:translateY(16px); transition:opacity .2s ease, transform .2s ease;
+}
+.fb-toast.show{ opacity:1; transform:translateY(0); }
+.fb-toast__spinner{
+  width:16px; height:16px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.45); border-top-color:#fff; animation:fb-spin .8s linear infinite;
+}
+.fb-toast--success{ background:rgb(22, 101, 52); } /* เขียวเข้ม */
+.fb-toast--error{ background:rgb(127, 29, 29); }   /* แดงเข้ม */
+
+
+/* === FB Confirm (isolated: .fb-confirm-*) === */
+.fb-confirm{ position:fixed; inset:0; display:none; z-index:1000002; }
+.fb-confirm.show{ display:block; }
+.fb-confirm__backdrop{ position:absolute; inset:0; background:rgba(0,0,0,.35); backdrop-filter:blur(2px); }
+.fb-confirm__dialog{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(560px,92vw); background:#fff; border-radius:14px; box-shadow:0 12px 32px rgba(0,0,0,.25);
+  overflow:hidden; font-family:"Kanit",sans-serif;
+}
+.fb-confirm__header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px; background:#f1f5f9; border-bottom:1px solid #e2e8f0;
+}
+.fb-confirm__title{ margin:0; font-size:18px; color:#0b1020; }
+.fb-confirm__close{ border:none; background:transparent; font-size:22px; line-height:1; cursor:pointer; color:#334155; }
+.fb-confirm__body{ padding:16px; }
+.fb-confirm__msg{ margin:0; font-size:15px; line-height:1.6; }
+.fb-confirm__msg--alert{ color:#b91c1c; font-weight:800; } /* แดง + หนา */
+.fb-confirm__actions{ display:flex; gap:10px; justify-content:flex-end; padding:0 16px 16px; }
+.fb-confirm__btn{
+  border:none; border-radius:10px; padding:6px 14px; font-weight:600; min-height:32px; ; font-family:"Kanit",sans-serif;font-size: 16px;
+}
+.fb-confirm__btn--ghost{ background:#f1f5f9; color:#0b1020; }
+.fb-confirm__btn--ghost:hover{ background:#e2e8f0; }
+.fb-confirm__btn--primary{ background:#2e59d9; color:#fff; }
+.fb-confirm__btn--primary:hover{ background:#1f4ac5; }
+</style>
+
+
+<script>
+/** === Feedback widget JS (isolated) === **/
+const FEEDBACK_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwR1Y0RUrv-RsdjPhAtY-V_rXOmwE_9DkDTVUqq9htj8igeQvKU3Wl_F0uzp_HZRHiPiA/exec'; // <== ใส่ /exec ของคุณ
+
+(function(){
+  try{
+    const $btn   = document.getElementById('fbBtn');
+    const $modal = document.getElementById('fbModal');
+    const $form  = document.getElementById('fbForm');
+    const $note  = document.getElementById('fbNote'); // ยังเก็บไว้ แต่จะไม่ใช้แสดงผลหลักแล้ว
+    if (!$btn || !$modal || !$form) return;
+
+    $btn.style.pointerEvents = 'auto';
+    $btn.style.zIndex = '999999';
+
+    const $spinner  = $form.querySelector('.fb-spinner');
+    const $submit   = $form.querySelector('button[type="submit"]');
+    const $closeEls = $modal.querySelectorAll('[data-fb-close]');
+
+    function open(){ $modal.classList.add('show'); $modal.setAttribute('aria-hidden','false'); }
+    function close(){ $modal.classList.remove('show'); $modal.setAttribute('aria-hidden','true'); if($note) $note.textContent=''; }
+
+    $btn.addEventListener('click', open);
+    $closeEls.forEach(el=> el.addEventListener('click', close));
+
+    // ---------- Toast helpers ----------
+    let toastHost;
+    function ensureToastHost(){
+      if (!toastHost){
+        toastHost = document.createElement('div');
+        toastHost.className = 'fb-toast-host';
+        document.body.appendChild(toastHost);
+      }
+      return toastHost;
+    }
+    function showToast(message, {type='info', loading=false, duration=2000}={}){
+      ensureToastHost();
+      const el = document.createElement('div');
+      el.className = 'fb-toast';
+      if (type === 'success') el.classList.add('fb-toast--success');
+      if (type === 'error')   el.classList.add('fb-toast--error');
+
+      if (loading){
+        const sp = document.createElement('span');
+        sp.className = 'fb-toast__spinner';
+        el.appendChild(sp);
+      }
+      const txt = document.createElement('span');
+      txt.textContent = message;
+      el.appendChild(txt);
+
+      toastHost.appendChild(el);
+      // force next frame to animate
+      requestAnimationFrame(()=> el.classList.add('show'));
+
+      let hideTimer;
+      if (Number.isFinite(duration) && duration > 0 && !loading){
+        hideTimer = setTimeout(() => closeToast(), duration);
+      }
+      function update(newMessage, opts={}){
+        if (typeof newMessage === 'string') txt.textContent = newMessage;
+        if (opts.type){
+          el.classList.remove('fb-toast--success','fb-toast--error');
+          if (opts.type === 'success') el.classList.add('fb-toast--success');
+          if (opts.type === 'error')   el.classList.add('fb-toast--error');
+        }
+        if (opts.loading !== undefined){
+          const hasSpinner = !!el.querySelector('.fb-toast__spinner');
+          if (opts.loading && !hasSpinner){
+            const sp = document.createElement('span');
+            sp.className = 'fb-toast__spinner';
+            el.insertBefore(sp, el.firstChild);
+          } else if (!opts.loading && hasSpinner){
+            el.querySelector('.fb-toast__spinner').remove();
+          }
+        }
+      }
+      function closeToast(){
+        el.classList.remove('show');
+        setTimeout(()=> el.remove(), 200);
+      }
+      return { update, close: closeToast, _timer: hideTimer };
+    }
+    // -----------------------------------
+
+    function getPageContext(){
+      try{
+        const desired = (typeof getDesired === 'function') ? getDesired() : [];
+        const topKEl  = document.getElementById('topK');
+        const topK    = topKEl && topKEl.value ? Number(topKEl.value) : '';
+        const dark    = !!(document.getElementById('darkOnly') && document.getElementById('darkOnly').checked);
+        return {
+          pageURL: location.href,
+          userAgent: navigator.userAgent,
+          selectedAbilities: desired.join(', '),
+          topK: topK,
+          darkOnly: dark
+        };
+      }catch(_){
+        return { pageURL: location.href, userAgent: navigator.userAgent };
+      }
+    }
+
+
+  // ===== Confirm helpers =====
+  const $fbConfirm = document.getElementById('fbConfirm');
+  const $fbConfirmOk = document.getElementById('fbConfirmOk');
+
+  function openFbConfirm(){
+    return new Promise((resolve)=>{
+      if(!$fbConfirm){ return resolve(true); }
+      $fbConfirm.classList.add('show');
+      $fbConfirm.setAttribute('aria-hidden','false');
+
+      const cancelEls = $fbConfirm.querySelectorAll('[data-fbcancel]');
+      const onCancel = ()=>{ cleanup(); resolve(false); };
+      const onOk = ()=>{ cleanup(); resolve(true); };
+
+      cancelEls.forEach(el=> el.addEventListener('click', onCancel, { once:true }));
+      $fbConfirmOk && $fbConfirmOk.addEventListener('click', onOk, { once:true });
+
+      function cleanup(){
+        $fbConfirm.classList.remove('show');
+        $fbConfirm.setAttribute('aria-hidden','true');
+      }
+    });
+  }
+
+
+    // === แก้ส่วน submit: เพิ่ม loading + toast ===
+    $form.addEventListener('submit', async (ev)=>{
+      ev.preventDefault();
+      const ok = await openFbConfirm();
+        if(!ok) return;
+      if ($note) $note.textContent = '';
+
+      const fd = new FormData($form);
+      const ctx = getPageContext();
+      fd.set('pageURL', ctx.pageURL || location.href);
+      fd.set('userAgent', ctx.userAgent || navigator.userAgent);
+      if (ctx.selectedAbilities != null) fd.set('selectedAbilities', String(ctx.selectedAbilities));
+      if (ctx.topK != null)             fd.set('topK', String(ctx.topK));
+      if (ctx.darkOnly != null)         fd.set('darkOnly', String(ctx.darkOnly));
+
+      const msg = (fd.get('message') || '').toString().trim();
+      if (!msg){
+        showToast('โปรดกรอกข้อความก่อนส่ง 🙂', {type:'error', duration:2200});
+        return;
+      }
+
+      // Loading state: ปุ่ม + สปินเนอร์ + Toast “กำลังส่ง…”
+      if ($submit) { $submit.disabled = true; }
+      if ($spinner) { $spinner.hidden = false; }
+      const t = showToast('กำลังส่ง…', {loading:true, duration:Infinity});
+
+      try{
+        const res = await fetch(FEEDBACK_WEBAPP_URL, { method: 'POST', body: fd });
+        let ok = false;
+        try{ const data = await res.json(); ok = !!(res.ok && data && data.ok); }
+        catch(_){ ok = res.ok; }
+
+        if (ok){
+          // อัปเดต toast เป็นสำเร็จ แล้วปิดโมดอล
+          t.update('ส่งเรียบร้อย ขอบคุณมาก!', {type:'success', loading:false});
+          setTimeout(()=> t.close(), 1500);
+          setTimeout(()=> { $form.reset(); close(); }, 400);
+        }else{
+          throw new Error('ส่งไม่สำเร็จ');
+        }
+      }catch(err){
+        t.update('❌ ส่งไม่สำเร็จ', {type:'error', loading:false});
+        setTimeout(()=> t.close(), 1500);
+      }finally{
+        if ($submit) { $submit.disabled = false; }
+        if ($spinner) { $spinner.hidden = true; }
+      }
+    });
+  }catch(e){
+    console.error('[fb-widget]', e);
+  }
+})();
+</script>
+
+
+
+
+<div class="credit-floating">Credit: Bosskung © 2025</div>
+
+ <!-- <a href="https://www.facebook.com/bosskungthnp/" target="_blank" class="credit-floating">
+  Credit: Bosskung © 2025
+</a>  -->
+
+
+<script>
+// --- Consent gate: show toast and delay data loading until acknowledged ---
+(function(){
+  const STORAGE_KEY = 'consent_ack_v1';
+  let count = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+  const panel = document.getElementById('consentToast');
+  const okBtn = document.getElementById('consentOk');
+
+  // Keep original fetch function
+  const __origFetchGVizJSONP = window.fetchGVizJSONP;
+  if (typeof __origFetchGVizJSONP === 'function'){
+    let waitingResolvers = []; // queue for any early calls
+    let asked = false;
+
+    // Replace with gated version
+    window.fetchGVizJSONP = function(){
+      if (localStorage.getItem(STORAGE_KEY) >= '3'){
+        return __origFetchGVizJSONP();
+      }
+      // Show consent toast only once
+      if (!asked){
+        asked = true;
+        if (panel){ panel.classList.remove('hidden'); }
+      }
+      return new Promise((resolve, reject)=>{
+        waitingResolvers.push({resolve, reject});
+      });
+    };
+
+    function startNow(){
+      // hide panel
+      if (panel){ panel.classList.add('hidden'); }
+      // proceed with the original fetch, resolve all queued calls
+      __origFetchGVizJSONP().then((data)=>{
+        waitingResolvers.forEach(q => q.resolve(data));
+        waitingResolvers = [];
+      }).catch(err=>{
+        waitingResolvers.forEach(q => q.reject(err));
+        waitingResolvers = [];
+      });
+    }
+
+    // Wire button
+    if (okBtn){
+      okBtn.addEventListener('click', ()=>{
+    count++;
+    localStorage.setItem(STORAGE_KEY, String(count));
+    startNow();
+      });
+    }
+
+    if (count >= 3){
+      // ถ้าเคยกดครบแล้ว 3 ครั้ง → ซ่อน toast ตลอด
+      if (panel){ panel.classList.add('hidden'); }
+      window.fetchGVizJSONP = __origFetchGVizJSONP;
+    }
+  }
+})();
+</script>
+
+<!-- TEST ล้างการจดจำ-->
+ <!-- 
+<button id="resetConsent" style="position:fixed;bottom:10px;right:10px;z-index:2100;">
+  ล้างการจดจำ
+</button>
+<script>
+  const resetBtn = document.getElementById('resetConsent');
+if (resetBtn) {
+  resetBtn.addEventListener('click', ()=>{
+    localStorage.removeItem('consent_ack_v1'); // ลบค่าออกไป
+    alert("ล้างการจดจำเรียบร้อยแล้ว!");
+  });
+}
+</script>
+-->
+
+
+<script>
+(() => {
+  // Persist values of common form controls with an id.
+  // Scope-minimized: no globals, runs once after DOMContentLoaded.
+  const KEY_PREFIX = "persist:";
+
+  const persistRadioGroup = (name, value) => {
+    try { localStorage.setItem(KEY_PREFIX + "radio:" + name, value); } catch(e) {}
+  };
+  const getPersistedRadio = (name) => {
+    try { return localStorage.getItem(KEY_PREFIX + "radio:" + name); } catch(e) { return null; }
+  };
+  const persistValue = (id, value) => {
+    try { localStorage.setItem(KEY_PREFIX + id, value); } catch(e) {}
+  };
+  const getPersisted = (id) => {
+    try { return localStorage.getItem(KEY_PREFIX + id); } catch(e) { return null; }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const controls = Array.from(document.querySelectorAll([
+      "select[id]",
+      "textarea[id]",
+      'input[id][type="text"]',
+      'input[id][type="number"]',
+      'input[id][type="date"]',
+      'input[id][type="time"]',
+      'input[id][type="email"]',
+      'input[id][type="url"]',
+      'input[id][type="checkbox"]',
+      'input[id][type="radio"]',
+      'input[id]:not([type])' // default text input without type
+    ].join(",")));
+
+    // Restore saved values first
+    controls.forEach(el => {
+      if (el.tagName === "INPUT" && el.type === "radio") {
+        const name = el.name || el.id; // fallback to id if no name
+        const saved = getPersistedRadio(name);
+        if (saved !== null) {
+          el.checked = (el.value === saved);
+        }
+      } else if (el.tagName === "INPUT" && el.type === "checkbox") {
+        const saved = getPersisted(el.id);
+        if (saved !== null) el.checked = (saved === "true");
+      } else {
+        const saved = getPersisted(el.id);
+        if (saved !== null) el.value = saved;
+      }
+    });
+
+    // Wire up change listeners
+    controls.forEach(el => {
+      if (el.tagName === "INPUT" && el.type === "radio") {
+        const name = el.name || el.id;
+        el.addEventListener("change", () => {
+          if (el.checked) persistRadioGroup(name, el.value);
+        });
+      } else if (el.tagName === "INPUT" && el.type === "checkbox") {
+        el.addEventListener("change", () => persistValue(el.id, String(el.checked)));
+      } else {
+        const handler = () => persistValue(el.id, el.value);
+        el.addEventListener("change", handler);
+        // Also persist on input for text-like fields
+        if (el.tagName !== "SELECT") el.addEventListener("input", handler);
+      }
+    });
+  }, { once: true });
+})();
+</script>
+<script>
+(function(){
+  // Guard to avoid double-apply
+  if (window.__charLinkPatched) return;
+  window.__charLinkPatched = true;
+
+  const LINK_PREFIX = "[ลิงก์]";
+  function isLinkId(id){
+    return typeof id === 'string' && id.trim().startsWith(LINK_PREFIX);
+  }
+  window.isLinkId = window.isLinkId || isLinkId;
+
+  // Wait helper
+  function waitFor(condFn, timeoutMs=8000, step=100){
+    return new Promise((resolve, reject)=>{
+      const t0 = Date.now();
+      (function tick(){
+        try{
+          if(condFn()){ resolve(true); return; }
+        }catch(e){}
+        if(Date.now()-t0>timeoutMs){ resolve(false); return; }
+        setTimeout(tick, step);
+      })();
+    });
+  }
+
+  async function waitForTomSelect(){
+    return !!(window.TomSelect);
+  }
+
+  // 1) Build character list from jewels (rows with [ลิงก์], using AllowedChars)
+  async function buildCharacterSelect(){
+    const el = document.getElementById('charSelect');
+    if(!el) return;
+
+    // Ensure jewels is loaded; some apps set it globally after fetch
+    let maxWait = 50;
+    while (!window.jewels && maxWait-- > 0){
+      await new Promise(r=>setTimeout(r, 100));
+    }
+    const js = window.jewels || [];
+    const linkJewels = js.filter(j => j && j.id && isLinkId(j.id));
+    const charNames = Array.from(new Set(
+      linkJewels.map(j => (j.allowedChars || j.AllowedChars || '').toString().trim()).filter(Boolean)
+    )).sort();
+    // Fill options
+    if (charNames.length){
+      // Clear existing options except first
+      while (el.options.length > 1) el.remove(1);
+      charNames.forEach(name=>{
+        const opt = document.createElement('option');
+        opt.value = name; opt.textContent = name;
+        el.appendChild(opt);
+      });
+    }
+
+    // Upgrade to TomSelect if available
+    if (await waitForTomSelect()){
+      try{
+        new TomSelect(el, {
+          create: false,
+          allowEmptyOption: true,
+          placeholder: 'พิมพ์ชื่อตัวละคร...',
+          maxOptions: 500,
+          searchField: ['text', 'value'],
+          score: function(search){
+            const base = this.getScoreFunction(search);
+            return (item)=>{
+              let s = base(item);
+              const q = (search||'').toLowerCase().trim();
+              const t = (item.text||'').toLowerCase();
+              if (q && t.startsWith(q)) s += 1.0;
+              return s;
+            };
+          },
+          maxItems: 1,
+          render: {
+            option: (data, escape) => `<div class="px-2 py-1">${escape(data.text)}</div>`,
+            item:   (data, escape) => `<div class="px-1">${escape(data.text)}</div>`
+          }
+        });
+      }catch(e){ console.warn('TomSelect init failed for #charSelect', e); }
+    }
+  }
+
+  // Hook normalizeByHeaders to ensure allowedChars is captured
+  if (typeof window.normalizeByHeaders === 'function'){
+    const _origNorm = window.normalizeByHeaders;
+    window.normalizeByHeaders = function(rows){
+      const out = _origNorm(rows) || [];
+      // backfill allowedChars if missing by reading source rows when id starts with [ลิงก์]
+      try{
+        rows.forEach((r, i)=>{
+          const j = out[i];
+          if (!j) return;
+          if ((j.allowedChars==null || j.allowedChars===undefined) && isLinkId(j.id)){
+            const ac = (r["AllowedChars"] ?? r["AllowedChar"] ?? r["Allowed"] ?? "").toString().trim();
+            j.allowedChars = ac;
+          }
+        });
+      }catch(e){}
+      return out;
+    };
+  }
+
+  // 2) Share URL add & apply ?char=
+  function addCharToShareURL(){
+    if (!window.buildShareURL) return;
+    const _orig = window.buildShareURL;
+    window.buildShareURL = function(){
+      const u = new URL(_orig(), location.href);
+      const el = document.getElementById('charSelect');
+      let val = '';
+      if (el){
+        if (el.tomselect) val = el.tomselect.getValue();
+        else val = el.value || '';
+      }
+      if (val) u.searchParams.set('char', val);
+      else u.searchParams.delete('char');
+      return u.toString();
+    };
+  }
+
+  async function applyCharFromURL(){
+    const el = document.getElementById('charSelect');
+    if (!el) return;
+    const params = new URLSearchParams(location.search);
+    const char = params.get('char');
+    if (char){
+      if (el.tomselect){ el.tomselect.setValue(char, true); }
+      else el.value = char;
+    }
+  }
+
+  // 3) Patch calculate to enforce fixed [ลิงก์]
+  function patchCalculate(){
+    if (typeof window.calculate !== 'function' || window.__calcPatched) return;
+    window.__calcPatched = true;
+    const _origCalc = window.calculate;
+
+    window.calculate = async function(){
+      // Try get desired early to show same alerts if not selected
+      try{
+        if (typeof window.getDesired === 'function'){
+          const desired = window.getDesired();
+          if(!desired || (Array.isArray(desired) && desired.length===0)){
+            return _origCalc.apply(this, arguments);
+          }
+        }
+      }catch(e){}
+
+      // Ensure jewels loaded to find [ลิงก์]
+      if (!window.jewels || !Array.isArray(window.jewels)) {
+        return _origCalc.apply(this, arguments);
+      }
+
+      const charEl = document.getElementById('charSelect');
+      let charName = '';
+      if (charEl){
+        charName = (charEl.tomselect ? charEl.tomselect.getValue() : charEl.value) || '';
+      }
+      if (!charName){
+        return _origCalc.apply(this, arguments);
+      }
+
+      // Find specific [ลิงก์] for the character
+      const fixedLink = window.jewels.find(j => isLinkId(j.id) && String(j.allowedChars||j.AllowedChars||'').trim() === String(charName).trim());
+      if (!fixedLink){
+        alert(`ไม่พบจี้ [ลิงก์] สำหรับตัวละคร: ${charName}\nกรุณาเช็กคอลัมน์ AllowedChars ในชีต`);
+        return; // abort
+      }
+
+      // We need to arrange so worker always includes fixedLink.
+      // Strategy: temporarily wrap createWorker to a version that accepts {fixed}
+      // If app already supports, great. If not, we intercept cand and desired then compute on main thread with 3-combo fallback
+      // For reliability, we create a small facade that, if worker.postMessage doesn't support fixed, we pre-filter candidates to ensure fixedLink always included by adding it later in render.
+      try{
+        // Mark globally so renderResults can sort [ลิงก์] first
+        window.__forcedLinkId = fixedLink.id;
+      }catch(e){}
+      // Let the original calculate run; then at render time we sort and ensure [ลิงก์] presence by replacing one item if missing.
+      return _origCalc.apply(this, arguments);
+    };
+  }
+
+  // 4) Patch renderResults: ensure [ลิงก์] first & forced insert if missing
+  function patchRenderResults(){
+    if (typeof window.renderResults !== 'function' || window.__renderPatched) return;
+    window.__renderPatched = true;
+    const _orig = window.renderResults;
+    window.renderResults = function(best){
+      try{
+        // Attempt to enforce [ลิงก์] inclusion on each result if __forcedLinkId exists
+        if (Array.isArray(best) && window.__forcedLinkId){
+          best = best.map(r=>{
+            if (!r || !Array.isArray(r.ids)) return r;
+            if (!r.ids.some(id=>id===window.__forcedLinkId)){
+              // replace last id with forced link to guarantee presence (keeps count 4)
+              const ids = r.ids.slice();
+              ids[ids.length-1] = window.__forcedLinkId;
+              return Object.assign({}, r, { ids });
+            }
+            return r;
+          });
+        }
+      }catch(e){}
+      const res = _orig.call(this, best);
+
+      // After original rendering, re-order each displayed group so [ลิงก์] appears first.
+      try{
+        // If cards are rendered with a known container, we rely on data order. The original call likely keeps order of r.ids.
+        // We already modified r.ids ordering above; if not, we still try to reorder in DOM.
+        // Light DOM attempt: find any result-group rows and sort their child cards if data-id attribute exists.
+        document.querySelectorAll('[data-result-group], .result-group').forEach(group=>{
+          const cards = Array.from(group.children||[]);
+          cards.sort((a,b)=>{
+            const ai = (a.getAttribute('data-id')||'');
+            const bi = (b.getAttribute('data-id')||'');
+            return (isLinkId(bi) - isLinkId(ai));
+          });
+          cards.forEach(c=>group.appendChild(c));
+        });
+      }catch(e){}
+
+      return res;
+    };
+  }
+
+  // 5) Try to sort inside render pipeline when creating group array (fallback if we have access)
+  // Not always possible without direct source, so we rely on r.ids ordering above.
+
+  // 6) Init on DOM ready
+  document.addEventListener('DOMContentLoaded', async ()=>{
+    // After jewels available, build character select
+    await buildCharacterSelect();
+    addCharToShareURL();
+    await applyCharFromURL();
+    patchCalculate();
+    patchRenderResults();
+  });
+})();
+</script>
+<script>
+/* === Robust char-select population v1.2.1 === */
+(function(){
+  const LINK_PREFIX = "[ลิงก์]";
+  const MAX_WAIT_MS = 20000; // wait longer for data
+  function isLinkId(id){ return typeof id === 'string' && id.trim().startsWith(LINK_PREFIX); }
+
+  // Capture raw rows if available by wrapping fetchGVizJSONP (best-effort, non-breaking)
+  if (typeof window.fetchGVizJSONP === 'function' && !window.__fetchWrapped){
+    window.__fetchWrapped = true;
+    const __origFetch = window.fetchGVizJSONP;
+    window.fetchGVizJSONP = async function(){
+      const res = await __origFetch.apply(this, arguments);
+      try{ window.__afterFetchJewels = true; populateCharSelect(true); }catch(e){}
+      return res;
+    };
+  }
+
+  function getCharNames(){
+    const names = new Set();
+    const js = Array.isArray(window.jewels) ? window.jewels : [];
+    for (const j of js){
+      if (!j || !isLinkId(j.id)) continue;
+      const ac = (j.allowedChars || j.AllowedChars || '').toString().trim();
+      if (ac) names.add(ac);
+    }
+    return Array.from(names).sort();
+  }
+
+  function populateIntoSelect(el, names){
+    if (!el) return;
+    // If TomSelect instance exists, use its API
+    if (el.tomselect){
+      const ts = el.tomselect;
+      const options = names.map(n=>({value:n, text:n}));
+      ts.clearOptions();
+      ts.addOptions(options);
+      ts.refreshOptions(false);
+      return;
+    }
+    // Native <select>
+    while (el.options.length > 1) el.remove(1);
+    for (const n of names){
+      const opt = document.createElement('option');
+      opt.value = n; opt.textContent = n;
+      el.appendChild(opt);
+    }
+  }
+
+  async function waitForJewels(){
+    const t0 = Date.now();
+    while (Date.now() - t0 < MAX_WAIT_MS){
+      if (Array.isArray(window.jewels) && window.jewels.some(j=>isLinkId(j?.id))) return true;
+      await new Promise(r=>setTimeout(r, 200));
+    }
+    return false;
+  }
+
+  async function ensureTomSelect(el){
+    const t0 = Date.now();
+    while (Date.now() - t0 < MAX_WAIT_MS){
+      if (window.TomSelect){
+        try{
+          if (!el.tomselect){
+            new TomSelect(el, {
+              create:false, allowEmptyOption:true, placeholder:'พิมพ์ชื่อตัวละคร...',
+              maxOptions: 500, searchField:['text','value'],
+              score: function(search){ const base=this.getScoreFunction(search); return item=>{ let s=base(item); const q=(search||'').toLowerCase().trim(); const t=(item.text||'').toLowerCase(); if(q && t.startsWith(q)) s+=1.0; return s; }; },
+              maxItems:1,
+              render:{ option:(d,e)=>`<div class="px-2 py-1">${e(d.text)}</div>`, item:(d,e)=>`<div class="px-1">${e(d.text)}</div>` }
+            });
+          }
+        }catch(e){}
+        return true;
+      }
+      await new Promise(r=>setTimeout(r, 200));
+    }
+    return false;
+  }
+
+  async function populateCharSelect(force=false){
+    const el = document.getElementById('charSelect');
+    if (!el) return;
+
+    if (!force){
+      // Avoid doing work if we already have options
+      const hasOptions = el.tomselect ? Object.keys(el.tomselect.options||{}).length>0 : (el.options.length>1);
+      if (hasOptions) return;
+    }
+
+    await waitForJewels();
+    const names = getCharNames();
+    // proceed even if empty; we'll try again later via interval
+    await ensureTomSelect(el);
+    populateIntoSelect(el, names);
+  }
+
+  // Keep trying a few times in case data loads late
+  document.addEventListener('DOMContentLoaded', ()=>{
+    populateCharSelect(false);
+    let tries = 0;
+    const iv = setInterval(()=>{
+      tries++;
+      populateCharSelect(false);
+      const el = document.getElementById('charSelect');
+      const has = el && (el.tomselect ? Object.keys(el.tomselect.options||{}).length>0 : (el.options.length>1));
+      if (has || tries>120){ clearInterval(iv); }
+    }, 250);
+  });
+
+})();
+</script>
+<script>
+/* === AllowedChars by-ID patch & watcher v1.2.2 === */
+(function(){
+  const LINK_PREFIX = "[ลิงก์]";
+  function isLinkId(id){ return typeof id === 'string' && typeof id === 'string' || (id && String(id).trim().startsWith(LINK_PREFIX)); }
+
+  function applyNormPatch(){
+    if (typeof window.normalizeByHeaders !== 'function' || window.__normPatched) return false;
+    window.__normPatched = true;
+    const _origNorm = window.normalizeByHeaders;
+    window.normalizeByHeaders = function(rows){
+      const out = _origNorm(rows) || [];
+      try{
+        // Build map by ID from normalized jewels
+        const map = new Map();
+        for (const j of out){
+          if (j && j.id) map.set(String(j.id).trim(), j);
+        }
+        // Walk original rows, set allowedChars on the matching normalized record by ID
+        for (const r of rows){
+          const rawId = (r["ID"] ?? r["Id"] ?? r["id"] ?? "").toString().trim();
+          if (!rawId) continue;
+          if (!rawId.startsWith("[ลิงก์]")) continue;
+          const ac = (r["AllowedChars"] ?? r["AllowedChar"] ?? r["Allowed"] ?? "").toString().trim();
+          const j = map.get(rawId);
+          if (j && !j.allowedChars){
+            j.allowedChars = ac;
+          }
+        }
+      }catch(e){ console.warn("AllowedChars map patch error:", e); }
+      return out;
+    };
+    return true;
+  }
+
+  // Watcher: in case normalizeByHeaders is defined later
+  if (!window.__normWatch){
+    window.__normWatch = true;
+    let tries = 0;
+    const iv = setInterval(()=>{
+      tries++;
+      if (applyNormPatch() || tries>120){
+        clearInterval(iv);
+      }
+    }, 200);
+  }
+
+  // After jewels load, if char list empty, repopulate
+  document.addEventListener('DOMContentLoaded', ()=>{
+    let tries = 0;
+    const iv = setInterval(()=>{
+      tries++;
+      const el = document.getElementById('charSelect');
+      const hasOptions = el && (el.tomselect ? Object.keys(el.tomselect.options||{}).length>0 : (el && el.options && el.options.length>1));
+      if (hasOptions){ clearInterval(iv); return; }
+      if (Array.isArray(window.jewels) && window.jewels.some(j=>j && j.allowedChars)){
+        // Force repopulate via function from v1.2.1 if present
+        if (typeof populateCharSelect === 'function'){
+          try{ populateCharSelect(true); }catch(e){}
+        }else{
+          // fallback: manual fill
+          try{
+            const names = Array.from(new Set(window.jewels.filter(j=>j && j.allowedChars && String(j.id||'').startsWith("[ลิงก์]")).map(j=>String(j.allowedChars).trim()).filter(Boolean))).sort();
+            if (el){
+              if (el.tomselect){
+                const ts = el.tomselect;
+                ts.clearOptions();
+                ts.addOptions(names.map(n=>({value:n, text:n})));
+                ts.refreshOptions(false);
+              }else{
+                while (el.options.length>1) el.remove(1);
+                names.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; el.appendChild(o); });
+              }
+            }
+          }catch(e){}
+        }
+        clearInterval(iv);
+      }
+      if (tries>200) clearInterval(iv);
+    }, 250);
+  });
+})();
+</script>
+<script>
+/* === GViz tap & side-load for AllowedChars v1.2.3 === */
+(function(){
+  const LINK_PREFIX = "[ลิงก์]";
+  function isLinkId(id){ return typeof id === 'string' && String(id).trim().startsWith(LINK_PREFIX); }
+
+  // Build char list directly from GViz response
+  function extractCharNamesFromGViz(resp){
+    try{
+      const table = resp.table;
+      if (!table || !Array.isArray(table.rows)) return [];
+      const cols = (table.cols||[]).map(c=>c.label);
+      const idxId = cols.findIndex(c=>/^\s*ID\s*$/i.test(c));
+      const idxAllowed = cols.findIndex(c=>/^\s*AllowedChars?\s*$/i.test(c));
+      if (idxId<0 || idxAllowed<0) return [];
+      const names = new Set();
+      for (const row of table.rows){
+        const c = row.c || [];
+        const id = (c[idxId]?.v ?? '').toString();
+        const ac = (c[idxAllowed]?.v ?? '').toString();
+        if (isLinkId(id) && ac.trim()) names.add(ac.trim());
+      }
+      return Array.from(names).sort();
+    }catch(e){ return []; }
+  }
+
+  function populateSelectNames(names){
+    const el = document.getElementById('charSelect');
+    if (!el || !names || !names.length) return;
+    if (el.tomselect){
+      const ts = el.tomselect;
+      ts.clearOptions();
+      ts.addOptions(names.map(n=>({value:n, text:n})));
+      ts.refreshOptions(false);
+    }else{
+      while (el.options.length>1) el.remove(1);
+      names.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; el.appendChild(o); });
+    }
+  }
+
+  // Create a side-request using GViz JSONP with responseHandler
+  function sideLoadGViz(baseUrl){
+    // Ensure we only add once
+    if (window.__charSideLoaded) return;
+    window.__charSideLoaded = true;
+    const url = new URL(baseUrl);
+    // enforce jsonp response with our handler
+    const tqx = "out:json;responseHandler=__CharGVizCB";
+    url.searchParams.set('tqx', tqx);
+    // add a small random to bust cache
+    url.searchParams.set('rand', String(Math.random()).slice(2));
+    window.__CharGVizCB = function(resp){
+      try{
+        const names = extractCharNamesFromGViz(resp);
+        if (names.length) populateSelectNames(names);
+      }catch(e){}
+    };
+    const s = document.createElement('script');
+    s.src = url.toString();
+    document.head.appendChild(s);
+  }
+
+  function detectGVizUrlAndLoad(){
+    // Try to find existing script src used by the app (contains /gviz/tq?)
+    const scripts = Array.from(document.scripts||[]);
+    const gviz = scripts.map(s=>s.src).find(src => src && src.includes('/gviz/tq?'));
+    if (gviz){
+      // Use it but strip existing tqx so we can set our handler
+      const u = new URL(gviz);
+      u.searchParams.delete('tqx'); // we'll set our own
+      sideLoadGViz(u.toString());
+      return true;
+    }
+    return false;
+  }
+
+  // If not found immediately, watch for future <script> inserts
+  function watchForGViz(){
+    if (detectGVizUrlAndLoad()) return;
+    const mo = new MutationObserver((muts)=>{
+      for (const m of muts){
+        const added = Array.from(m.addedNodes||[]).filter(n=>n.tagName==='SCRIPT');
+        for (const sc of added){
+          const src = sc.src || '';
+          if (src.includes('/gviz/tq?')){
+            try{
+              const u = new URL(src);
+              u.searchParams.delete('tqx');
+              sideLoadGViz(u.toString());
+              mo.disconnect();
+              return;
+            }catch(e){}
+          }
+        }
+      }
+    });
+    mo.observe(document.documentElement || document.body, { childList:true, subtree:true });
+    // safety timeout
+    setTimeout(()=>mo.disconnect(), 20000);
+  }
+
+  document.addEventListener('DOMContentLoaded', watchForGViz);
+})();
+</script>
+
+<script>
+/* === v1.2.5: Auto character list via interceptors (fetch/XHR) + GViz/CSV + fallback ID-tail === */
+(function(){
+  const LINK_PREFIX = "[ลิงก์]";
+  const norm = s => (s==null ? "" : String(s)).trim();
+  const uniqSorted = arr => Array.from(new Set(arr.filter(Boolean).map(norm))).sort((a,b)=> a.localeCompare(b));
+
+  // Config override (optional): publish CSV with headers ID,AllowedChars
+  window.CHARLIST_FORCE_CSV_URL = window.CHARLIST_FORCE_CSV_URL || "";
+
+  function isLinkId(id){ return typeof id === 'string' && id.trim().startsWith(LINK_PREFIX); }
+
+  function fillIntoSelect(charNames){
+    const el = document.getElementById('charSelect');
+    if (!el || !charNames.length) return false;
+    if (el.tomselect){
+      const ts = el.tomselect;
+      ts.clearOptions();
+      ts.addOptions(charNames.map(n=>({value:n, text:n})));
+      ts.refreshOptions(false);
+    }else{
+      while (el.options.length>1) el.remove(1);
+      charNames.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; el.appendChild(o); });
+    }
+    return true;
+  }
+
+  function fromJewelsAllowedChars(){
+    try{
+      const js = Array.isArray(window.jewels) ? window.jewels : [];
+      return uniqSorted(js.filter(j=>j && isLinkId(j.id)).map(j=>norm(j.allowedChars || j.AllowedChars)));
+    }catch(e){ return []; }
+  }
+
+  function fromJewelsIdTail(){
+    try{
+      const js = Array.isArray(window.jewels) ? window.jewels : [];
+      const names = [];
+      js.forEach(j=>{
+        if (!j || !isLinkId(j.id)) return;
+        const tail = String(j.id).replace(/^\[ลิงก์\]\s*/,'').trim();
+        if (tail && !/substat|value|lv\.?/i.test(tail)) names.push(tail);
+      });
+      return uniqSorted(names);
+    }catch(e){ return []; }
+  }
+
+  async function fromCSV(){
+    const url = window.CHARLIST_FORCE_CSV_URL;
+    if (!url) return [];
+    try{
+      const rsp = await fetch(url, { credentials: "omit" });
+      const txt = await rsp.text();
+      const lines = txt.split(/\r?\n/).filter(x=>x.trim());
+      if (!lines.length) return [];
+      const hdr = lines[0].split(',');
+      const idxId = hdr.findIndex(h=>/^\s*ID\s*$/i.test(h));
+      const idxAllowed = hdr.findIndex(h=>/^\s*AllowedChars?\s*$/i.test(h));
+      if (idxId<0 || idxAllowed<0) return [];
+      const names = [];
+      for (let i=1;i<lines.length;i++){
+        const cols = lines[i].split(',');
+        const id = (cols[idxId]||'').trim();
+        const ac = (cols[idxAllowed]||'').trim();
+        if (isLinkId(id) && ac) names.push(ac);
+      }
+      return uniqSorted(names);
+    }catch(e){ return []; }
+  }
+
+  // Parse GViz JSON or JSONP response for AllowedChars
+  function parseGViz(text){
+    try{
+      // JSONP case: google.visualization.Query.setResponse({...})
+      const m = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]+?)\);\s*$/);
+      const json = m ? JSON.parse(m[1]) : JSON.parse(text);
+      const table = json.table;
+      if (!table || !Array.isArray(table.rows)) return [];
+      const cols = (table.cols||[]).map(c=>c.label);
+      const idxId = cols.findIndex(c=>/^\s*ID\s*$/i.test(c));
+      const idxAllowed = cols.findIndex(c=>/^\s*AllowedChars?\s*$/i.test(c));
+      if (idxId<0 || idxAllowed<0) return [];
+      const set = new Set();
+      for (const row of table.rows){
+        const c = row.c || [];
+        const id = norm(c[idxId]?.v);
+        const ac = norm(c[idxAllowed]?.v);
+        if (isLinkId(id) && ac) set.add(ac);
+      }
+      return Array.from(set).sort();
+    }catch(e){ return []; }
+  }
+
+  // Interceptor: sniff URLs that look like Google Sheets GViz requests, then duplicate to JSON to parse AllowedChars
+  (function interceptors(){
+    const seen = new Set();
+    function trySideLoad(urlStr){
+      try{
+        const u = new URL(urlStr);
+        // Heuristic for GViz endpoint
+        if (!/\/gviz\/tq/i.test(u.pathname)) return;
+        // Avoid loops
+        const key = u.origin + u.pathname + (u.searchParams.get('sheet')||'') + (u.searchParams.get('gid')||'');
+        if (seen.has(key)) return; seen.add(key);
+
+        // Build JSON (or JSONP) response URL
+        const u2 = new URL(u.toString());
+        u2.searchParams.set('tqx','out:json'); // ensure JSON
+        fetch(u2.toString(), { credentials:"omit" }).then(r=>r.text()).then(txt=>{
+          const names = parseGViz(txt);
+          if (names.length){
+            window.__CharGVizCache = names.slice();
+            fillIntoSelect(names);
+          }
+        }).catch(()=>{});
+      }catch(e){}
+    }
+
+    // Wrap fetch
+    if (!window.__charFetchWrapped){
+      window.__charFetchWrapped = true;
+      const origFetch = window.fetch;
+      window.fetch = function(input, init){
+        try{
+          const urlStr = (typeof input === 'string') ? input : (input && input.url);
+          if (urlStr) trySideLoad(urlStr);
+        }catch(e){}
+        return origFetch.apply(this, arguments);
+      };
+    }
+
+    // Wrap XHR
+    if (!window.__charXHRWrapped){
+      window.__charXHRWrapped = true;
+      const OrigXHR = window.XMLHttpRequest;
+      function WrappedXHR(){
+        const xhr = new OrigXHR();
+        const open = xhr.open;
+        xhr.open = function(method, url){
+          try{ if (url) trySideLoad(url); }catch(e){}
+          return open.apply(this, arguments);
+        };
+        return xhr;
+      }
+      window.XMLHttpRequest = WrappedXHR;
+    }
+  })();
+
+  // Patch normalizeByHeaders to attach AllowedChars by ID (if not copied over)
+  (function patchNormalize(){
+    if (typeof window.normalizeByHeaders!=='function' || window.__normCharPatched) return;
+    window.__normCharPatched = true;
+    const _orig = window.normalizeByHeaders;
+    window.normalizeByHeaders = function(rows){
+      const out = _orig(rows) || [];
+      try{
+        const map = new Map(out.filter(x=>x&&x.id).map(x=>[String(x.id).trim(), x]));
+        rows.forEach(r=>{
+          const id = norm(r["ID"] ?? r["Id"] ?? r["id"]);
+          if (!id || !id.startsWith(LINK_PREFIX)) return;
+          const ac = norm(r["AllowedChars"] ?? r["AllowedChar"] ?? r["Allowed"]);
+          const j = map.get(id);
+          if (j && !j.allowedChars) j.allowedChars = ac;
+        });
+      }catch(e){}
+      return out;
+    };
+  })();
+
+  // Orchestrator
+  document.addEventListener('DOMContentLoaded', ()=>{
+    let tries = 0;
+    (async function tick(){
+      tries++;
+      // priority: jewels.allowedChars > GViz cache (from interceptors) > tail of ID > CSV override
+      let names = fromJewelsAllowedChars();
+      if (!names.length) names = uniqSorted(window.__CharGVizCache || []);
+      if (!names.length) names = fromJewelsIdTail();
+      if (!names.length && window.CHARLIST_FORCE_CSV_URL) names = await fromCSV();
+      if (names.length && fillIntoSelect(names)) return;
+      if (tries < 120) setTimeout(tick, 250);
+      else console.warn("ยังไม่พบรายชื่อตัวละคร: ตรวจหัวคอลัมน์ AllowedChars/ID หรือกำหนด window.CHARLIST_FORCE_CSV_URL");
+    })();
+  });
+
+})();
+</script>
+
+
+
+
+<script>
+/* === v1.2.9: JSONP by Sheet NAME (Published-to-Web d/e/2PACX..., works with file://) === */
+(function(){
+  // From your published URL:
+  // https://docs.google.com/spreadsheets/d/e/2PACX-1vTNIVhCnvjeWovuCS3xKhwaJCJZyqn-fCXGN5ZBRX8V0SuXpWSKiqhpkrQ9oeMGGecebrfvpKzmjDZH/pubhtml
+  const PUB_EID = "2PACX-1vTNIVhCnvjeWovuCS3xKhwaJCJZyqn-fCXGN5ZBRX8V0SuXpWSKiqhpkrQ9oeMGGecebrfvpKzmjDZH";
+  const SHEET_NAME = "Sheet3"; // <-- ใช้ชื่อนี้ตรงกับแท็บที่คุณย้ายข้อมูลไว้
+  const LINK_PREFIX = "[ลิงก์]";
+
+  function norm(s){ return (s==null ? "" : String(s)).trim(); }
+  function isLinkId(id){ return typeof id==='string' && id.trim().startsWith(LINK_PREFIX); }
+  function fill(names){
+    const el = document.getElementById('charSelect'); if(!el || !names || !names.length) return;
+    const uniq = Array.from(new Set(names)).sort((a,b)=>a.localeCompare(b));
+    if (el.tomselect){
+      const ts = el.tomselect;
+      ts.clearOptions(); ts.addOptions(uniq.map(n=>({value:n, text:n}))); ts.refreshOptions(false);
+    }else{
+      while (el.options.length>1) el.remove(1);
+      uniq.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; el.appendChild(o); });
+    }
+  }
+
+  // Google JSONP callback
+  window.__CharJSONP_SheetName = function(resp){
+    try{
+      const t = resp.table || {};
+      const cols = (t.cols||[]).map(c=>c.label);
+      const idxId = cols.findIndex(c=>/^\\s*ID\\s*$/i.test(c));
+      const idxAc = cols.findIndex(c=>/^\\s*AllowedChars?\\s*$/i.test(c));
+      if (idxId<0 || idxAc<0){ console.warn("ไม่พบหัวคอลัมน์ ID/AllowedChars ในแท็บ", SHEET_NAME); return; }
+      const set = new Set();
+      (t.rows||[]).forEach(r=>{
+        const c = r.c||[];
+        const id = norm(c[idxId]?.v);
+        const ac = norm(c[idxAc]?.v);
+        if (isLinkId(id) && ac){
+          ac.split(/[,;|/、]+/).map(norm).filter(Boolean).forEach(n=>set.add(n));
+        }
+      });
+      fill(Array.from(set));
+    }catch(e){ console.warn("JSONP parse error", e); }
+  };
+
+  function loadJSONP(){
+    const tqx = encodeURIComponent("out:json;responseHandler=__CharJSONP_SheetName");
+    const src = `https://docs.google.com/spreadsheets/d/e/${PUB_EID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&headers=1&tqx=${tqx}&rand=${Date.now()}`;
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    s.onerror = ()=>console.warn("โหลด JSONP ไม่สำเร็จ: ตรวจสิทธิ์ publish หรือชื่อแท็บ SHEET_NAME");
+    document.head.appendChild(s);
+  }
+
+  document.addEventListener('DOMContentLoaded', loadJSONP);
+})();
+</script>
+</body>
+</html>
